@@ -59,9 +59,3 @@ See [experiment_validation_report.md](file:///D:/ISHU/Zippto-Night-Owl/outputs/p
 5. [experiment_validation_report.md](file:///D:/ISHU/Zippto-Night-Owl/outputs/project_audit/experiment_validation_report.md)
 6. [requirement_gap_analysis.csv](file:///D:/ISHU/Zippto-Night-Owl/outputs/project_audit/requirement_gap_analysis.csv)
 
----
-
-## Recommended Next Actions (Waiting for Your Approval)
-1. **Fix `p4_kpi_activ_rt00001/visual.json`** to reference the renamed measure **`OVERALL ACTIVATION (1+)`** (1-line fix — immediately restores the blank white card on Page 4!).
-2. *(Optional)* Add the **Week 9 (`+36.57%`) → Week 16 (`-0.03%`) novelty decay** finding to Page 4's statistical evidence panel.
-3. *(Optional)* Restore/reflow the `Gross GMV` KPI card on Page 1.
