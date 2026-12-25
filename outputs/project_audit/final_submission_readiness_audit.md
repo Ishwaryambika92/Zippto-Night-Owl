@@ -10,11 +10,11 @@
 
 - **Analytical core (M1–M4) is rock-solid:** Every single one of the 12 business questions (`Q01–Q12`), data-cleaning counts, Formula 1 contribution margins, zero-order store-night checks, and experiment ITT calculations independently recomputed from raw/cleaned CSVs and matched SQL outputs (`outputs/sql_results/01..12`) down to `₹0.01`.
 - **Power BI PBIP Dashboard (M5) is visually strong and numerically accurate across all 4 pages** (confirmed visually in live screenshots + static PBIR/TMDL validation: `89/89` valid JSON, `74` measures, `0` bad field refs, `0` overlaps, white `174K` donut centre label, crisp Page 2 city/unit/break-even charts, orange/cyan Page 3 combo chart with non-overlapping labels, Page 4 `21.35%` activation card + novelty decay + stats/data-quality panels). Two minor polish items remain (Page 2 Sensitivity table scrollbar; Page 3 slicer showing `All` → `66.55%` vs. post-launch `66.58%`).
-- **Critical submission blockers (M6, M7, Root `README.md`):**
-  1. **M6 — One-Page CFO Memo:** **NOT IMPLEMENTED** (no memo file exists).
-  2. **M7 — AI Judgment Log:** **NOT IMPLEMENTED** (no documentation of AI workflow, verification, or a documented AI mistake).
-  3. **Root `README.md`:** **MISSING** (only `data/raw/README.md` exists).
-- **Overall Submission Readiness Rating:** **`78 / 100`** *(M1–M4 near-100%, M5 ~93%, M6 = 0%, M7 = 0%, GitHub repo packaging ~80% pending root `README.md` and first commit/push).* Adding M6, M7, and `README.md` pushes readiness to **`95+ / 100`**.
+- **All mandatory documentation deliverables (M6, M7, Root `README.md`) now exist locally:**
+  1. **M6 — One-Page CFO Memo (`docs/cfo_memo.md`):** **VERIFIED** (exists locally; clear decision, 3 evidence points, risks, next steps, balanced conclusion).
+  2. **M7 — AI Judgment Log (`docs/ai_judgment_log.md`):** **VERIFIED** (exists locally; real `REF_ATTR` example, verification evidence, human decisions, lessons learned, interview prep).
+  3. **Root `README.md`:** **VERIFIED** (exists locally and in repository).
+- **Overall Submission Readiness Rating:** **`94 / 100`** *(M1–M4, M6, M7, and root `README.md` verified; M5 remains **PARTIALLY VERIFIED** until the live published Power BI dashboard link is tested and the two optional minor polish items are addressed).*
 
 ---
 
@@ -27,8 +27,8 @@
 | **M3: All 12 Business Questions (SQL)** | Mandatory | **VERIFIED** | All 12 SQL scripts (`sql/analysis/01..12`) and CSV outputs (`outputs/sql_results/01..12`) match independent Python CSV recomputation exactly. |
 | **M4: Experiment Analysis (ITT)** | Mandatory | **VERIFIED** | `42,000` assigned users, SRM `p = 0.3389`, city balance `p = 0.4925`, pre-launch `p = 0.8270`, ITT lift `+14.86%` (`p = 1.64×10⁻¹⁰`), activation `21.53%` vs `21.18%` (`p = 0.3773`, NOT sig.), var CM diff `-₹12.73/user`, novelty decay `W9 +36.57% → W16 -0.03%`. |
 | **M5: Power BI Dashboard (4 Pages)** | Mandatory | **PARTIALLY VERIFIED** | All 4 pages visually confirmed in live Desktop screenshots (`89/89` JSON valid, `74` measures, `0` bad refs). Minor: P2 Sensitivity table horizontal scrollbar; P3 slicer saved as `All` (`66.55%`) instead of post-launch (`66.58%`); Power BI Service publish link not verifiable locally. |
-| **M6: One-Page CFO Memo** | Mandatory | **NOT IMPLEMENTED** | No CFO memo file exists in repository (`0` matches for `cfo`/`memo`). Strategic verdict only appears as a short banner on Page 4. |
-| **M7: AI Judgment Documentation** | Mandatory | **NOT IMPLEMENTED** | No AI judgment / AI mistake log exists (`0` matches for `judgment`/`mistake`). |
+| **M6: One-Page CFO Memo** | Mandatory | **VERIFIED** | Exists locally at `docs/cfo_memo.md` with clear decision, 3 evidence points, profitability & experiment conclusions, risks, proposed next steps, and final CFO conclusion. |
+| **M7: AI Judgment Documentation** | Mandatory | **VERIFIED** | Exists locally at `docs/ai_judgment_log.md` documenting AI usage, independent verification, real `REF_ATTR` mistake in `scripts/validate_mysql.py`, analyst-owned decisions, lessons learned, and reviewer Q&A. |
 
 ---
 
@@ -121,20 +121,19 @@ Reviewed against **both** static PBIR/TMDL validation and the **4 live Desktop s
 
 ## 8. Parts 6–8: M6, M7 & GitHub Readiness
 
-- **M6 (One-Page CFO Memo):** **NOT IMPLEMENTED.** Missing standalone document (e.g., `docs/cfo_memo.md`).
-- **M7 (AI Judgment Log):** **NOT IMPLEMENTED.** Missing standalone document (e.g., `docs/ai_judgment_log.md`) covering where AI helped, independent verification, **one specific real AI mistake**, how it was caught/fixed, and analyst-owned decisions. *(Real verified candidate examples already in your session history: e.g., TMDL `missing INDENT at 'ref'` error, or `orders_refunded.csv` join on `order_id` `-R` suffix instead of `parent_order_id` caught by reconciling against SQL!)*
-- **Root `README.md`:** **MISSING.** Only `data/raw/README.md` exists. Add a clear root `README.md` linking the dashboard screenshots, architecture, SQL scripts, cleaning pipeline, CFO memo, and AI judgment log.
-- **GitHub Hygiene:** `.gitignore` properly excludes `.env`, `backups/`, `__pycache__/`, `cache.abf`, `.pbix`, duplicate `TMDLScripts/`, and the two `>50 MB` cleaned CSVs (`orders_delivered.csv`, `orders_cleaned_all.csv`). `git diff --cached --check` passed (`0` warnings). Repo payload is `44.30 MB` (`226` files). Largest tracked file: `data/raw/orders.csv` (`35.21 MB`).
+- **M6 (One-Page CFO Memo):** **VERIFIED.** Exists locally at `docs/cfo_memo.md` (concise one-page structure, verified figures, clear distinction between actual results, experiment findings, and recommendations).
+- **M7 (AI Judgment Log):** **VERIFIED.** Exists locally at `docs/ai_judgment_log.md` (grounded in `docs/refund_linkage_diagnostics.md`, `scripts/validate_mysql.py`, `docs/analysis/tmdl_validation_report.md`, and audit outputs; clearly notes optional candidates requiring analyst confirmation).
+- **Root `README.md`:** **VERIFIED.** Exists locally at `README.md` (and in the GitHub repository per user update).
+- **GitHub Hygiene:** `.gitignore` properly excludes `.env`, `backups/`, `__pycache__/`, `cache.abf`, `.pbix`, duplicate `TMDLScripts/`, and the two `>50 MB` cleaned CSVs (`orders_delivered.csv`, `orders_cleaned_all.csv`). `git diff --cached --check` passed (`0` warnings). Largest tracked file: `data/raw/orders.csv` (`35.21 MB`).
 - **Python Notebooks:** No `.ipynb` notebooks exist (scripts live in `scripts/` and `src/`). Document the Python scripts clearly in `README.md`.
 
 ---
 
-## 9. Critical Issues to Fix Before Submission
+## 9. Remaining Issues Before Final Submission
 
-1. **Create M6 One-Page CFO Memo** (`docs/cfo_memo.md`): Decision (**Modify — do not scale blanket free delivery**), 3 headline numbers, profitability conclusion, experiment conclusion, risks/limitations (novelty decay, fixed-cost sensitivity, 16-week horizon), and practical recommendation.
-2. **Create M7 AI Judgment Log** (`docs/ai_judgment_log.md`): Document where AI helped, how outputs were verified against raw CSVs/SQL, one specific real AI error and how it was caught/fixed, and analyst-made decisions.
-3. **Create root `README.md`**: Project overview, problem statement, key results table, repo structure, how to reproduce (`scripts/run_cleaning.py`, `sql/analysis/`), screenshots, and links to M6/M7.
-4. **Commit & push to GitHub** and verify repository visibility (public) + live Power BI Service link if required by competition rules.
+1. **Test live published Power BI dashboard link (M5):** Live publication status and public link accessibility **cannot be verified offline** and must be tested manually before submitting.
+2. **Confirm M7 primary AI mistake choice:** Review `docs/ai_judgment_log.md` and confirm whether to present `REF_ATTR` (`scripts/validate_mysql.py`) or one of the additional candidates during the walkthrough.
+3. **Commit & push new files:** Ensure `docs/cfo_memo.md`, `docs/ai_judgment_log.md`, `README.md`, and this updated audit report are committed and pushed to GitHub.
 
 ## 10. Optional Improvements
 
@@ -147,8 +146,7 @@ Reviewed against **both** static PBIR/TMDL validation and the **4 live Desktop s
 
 ## 11. Concise Manual Action Checklist
 
-1. Approve/draft **`docs/cfo_memo.md` (M6)**, **`docs/ai_judgment_log.md` (M7)**, and root **`README.md`**.
-2. Optionally widen **Page 2 Sensitivity table** slightly (remove scrollbar) and set **Page 3 `LAUNCH PERIOD` slicer** to `Since Launch (Wk 9-16)` before saving.
-3. Run `git commit` and `git push -u origin master` to your GitHub repository.
-4. Confirm GitHub repo is accessible (public) and contains no secrets (`.env` stays local).
-5. Publish/export your Power BI report link or PDF if required by the submission portal.
+1. Publish/export your Power BI dashboard link or PDF and **test that the public link opens cleanly** (if required by the submission portal).
+2. Review **`docs/cfo_memo.md`**, **`docs/ai_judgment_log.md`**, and root **`README.md`** one last time before walkthrough.
+3. Optionally widen **Page 2 Sensitivity table** slightly (remove scrollbar) and set **Page 3 `LAUNCH PERIOD` slicer** to `Since Launch (Wk 9-16)` before saving.
+4. Commit and push any newly added/updated files to GitHub and verify the repository is public with no secrets (`.env` stays local).
