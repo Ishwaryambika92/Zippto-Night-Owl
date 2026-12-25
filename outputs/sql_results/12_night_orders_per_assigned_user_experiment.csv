@@ -1,0 +1,3 @@
+experiment_group,assigned_users,users_with_1plus_night_order,zero_night_order_users,pct_users_with_1plus_night_order,total_night_delivered_orders,night_orders_per_assigned_user,abs_diff_treat_minus_ctrl,relative_lift_pct,sample_var_orders_per_user,sample_sd_orders_per_user
+free_delivery,21098,4542,16556,21.53,15754,0.7467,0.0966,14.86,2.671868,1.6346
+control,20902,4426,16476,21.18,13589,0.6501,0.0966,14.86,2.125372,1.4579

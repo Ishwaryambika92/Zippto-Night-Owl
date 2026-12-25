@@ -1,0 +1,95 @@
+createOrReplace
+
+	ref table DimMeasures
+
+		measure 'On-Time Gap (Night vs Day pp)' = ```
+				VAR NightOnTime =
+					CALCULATE(
+						[On-Time Delivery %],
+						ALL( rider_hourly_cost ),
+						rider_hourly_cost[is_night] = 1
+					)
+				VAR DayOnTime =
+					CALCULATE(
+						[On-Time Delivery %],
+						ALL( rider_hourly_cost ),
+						rider_hourly_cost[is_night] = 0
+					)
+				RETURN
+					( NightOnTime - DayOnTime ) * 100
+				```
+			formatString: +0.00" pp";-0.00" pp";0.00" pp"
+			displayFolder: 02_Operations_and_Quality
+
+		measure 'Refund Rate Gap (Night vs Day pp)' = ```
+				VAR NightRef =
+					CALCULATE(
+						[Refund Rate by GMV %],
+						ALL( rider_hourly_cost ),
+						rider_hourly_cost[is_night] = 1
+					)
+				VAR DayRef =
+					CALCULATE(
+						[Refund Rate by GMV %],
+						ALL( rider_hourly_cost ),
+						rider_hourly_cost[is_night] = 0
+					)
+				RETURN
+					( NightRef - DayRef ) * 100
+				```
+			formatString: +0.00" pp";-0.00" pp";0.00" pp"
+			displayFolder: 02_Operations_and_Quality
+
+		measure 'Net Revenue per Order' = ```
+				DIVIDE( [Net Revenue (Formula 1)], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Variable CM (Pre-Store)' = ```
+				[Net Revenue (Formula 1)] - [Rider Cost] - [Packaging Cost]
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Contribution Margin' = ```
+				[Net Revenue (Formula 1)] - [Total Cost (Formula 1)]
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'CM Formula 1b (Prop. Discount)' = ```
+				VAR GrossMarginRate =
+					MAX( business_costs[gross_margin_on_goods] )
+				VAR NetRev1b =
+					SUMX(
+						delivered_orders,
+						VAR KeptRatio =
+							DIVIDE( delivered_orders[net_gmv], delivered_orders[gmv], 0 )
+						RETURN
+							GrossMarginRate * ( delivered_orders[net_gmv] - delivered_orders[discount] * KeptRatio )
+								+ delivered_orders[delivery_fee]
+					)
+				RETURN
+					NetRev1b - [Total Cost (Formula 1)]
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03b_Sensitivity_Benchmarks
+
+		measure 'Exp Free Delivery Orders per User' = ```
+				CALCULATE(
+					[Night Orders per Assigned User],
+					experiment_assignment[experiment_group] = "free_delivery"
+				)
+				```
+			formatString: 0.0000
+			displayFolder: 05_Experiment_ITT
+
+		measure 'Exp Control Orders per User' = ```
+				CALCULATE(
+					[Night Orders per Assigned User],
+					experiment_assignment[experiment_group] = "control"
+				)
+				```
+			formatString: 0.0000
+			displayFolder: 05_Experiment_ITT

@@ -1,0 +1,299 @@
+table delivered_orders
+	lineageTag: 0abf2b3f-b134-48f6-88a8-65af95e8d43d
+
+	column order_id
+		dataType: string
+		lineageTag: 9603d97f-accf-4bf1-9648-c00e52689b80
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: f7acb71d-a751-42be-ada8-801342eca373
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column store_id
+		dataType: string
+		lineageTag: b0eda757-eacc-42fd-a2ca-8812a970ea53
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column rider_id
+		dataType: string
+		lineageTag: 4fa7da92-ef56-4519-949e-40839e7208d6
+		summarizeBy: none
+		sourceColumn: rider_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: dbaeb364-1616-4a7f-a0ff-04c09cedde95
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column gmv
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: cc0eab52-c897-4d2b-9c5c-c371e84c5c8f
+		summarizeBy: sum
+		sourceColumn: gmv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column discount
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 903e858b-b2e8-43d9-a1fb-1c42b794a8dd
+		summarizeBy: sum
+		sourceColumn: discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column delivery_fee
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 6bcafa35-083b-47ba-8bd2-bc0c630cf037
+		summarizeBy: sum
+		sourceColumn: delivery_fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column promo_code
+		dataType: string
+		lineageTag: 0a1b5a9d-fd98-410f-9310-01a59d803c37
+		summarizeBy: none
+		sourceColumn: promo_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column promised_minutes
+		dataType: int64
+		formatString: 0
+		lineageTag: 53c5b580-2b6a-4e4a-9781-935d7bace5ba
+		summarizeBy: sum
+		sourceColumn: promised_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivered_minutes
+		dataType: int64
+		formatString: 0
+		lineageTag: 951a25df-ba2f-41da-81f8-de39fbd52192
+		summarizeBy: sum
+		sourceColumn: delivered_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at_ist
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 561590e9-73fb-4bb0-b31b-cefeaeca9b8f
+		summarizeBy: none
+		sourceColumn: created_at_ist
+
+		variation Variation
+			isDefault
+			relationship: 65c4917d-e3c3-40e9-90f6-d1b12a17c049
+			defaultHierarchy: LocalDateTable_d835a5b4-a6e3-40e5-9908-e38ab10b3d2d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date_ist
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1ae29f79-2673-4209-b5ad-7a68a2a723d9
+		summarizeBy: none
+		sourceColumn: order_date_ist
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_hour_ist
+		dataType: int64
+		formatString: 0
+		lineageTag: 97ddb2e6-facd-4767-b2e3-2954f5effd1e
+		summarizeBy: none
+		sourceColumn: order_hour_ist
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_night
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d5b7062-0df0-4726-9e12-57bc8abf5ecd
+		summarizeBy: sum
+		sourceColumn: is_night
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_since_launch
+		dataType: int64
+		formatString: 0
+		lineageTag: eaed172f-0ec9-40c3-96b7-92a2990aa601
+		summarizeBy: sum
+		sourceColumn: is_since_launch
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_promo
+		dataType: int64
+		formatString: 0
+		lineageTag: 94a50406-e988-495a-b21f-9a9ec0715ff1
+		summarizeBy: sum
+		sourceColumn: has_promo
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_on_time
+		dataType: int64
+		formatString: 0
+		lineageTag: 53de5f2a-7860-4ae5-88d5-76ccde34cf0b
+		summarizeBy: sum
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_order_id
+		dataType: string
+		lineageTag: 16381786-c1c2-4d76-88da-951020ad1292
+		summarizeBy: none
+		sourceColumn: refund_order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_gmv
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 438954ec-f3b2-41ff-8f58-345aa6776955
+		summarizeBy: sum
+		sourceColumn: refund_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column refund_abs_gmv
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: bb4d6f52-98e5-4c78-9ea4-568543fc8791
+		summarizeBy: sum
+		sourceColumn: refund_abs_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column is_refunded
+		dataType: int64
+		formatString: 0
+		lineageTag: 08d81de1-d8c3-4e71-b37b-2f2a4bed291b
+		summarizeBy: sum
+		sourceColumn: is_refunded
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_full_refund
+		dataType: int64
+		formatString: 0
+		lineageTag: 1caa55a7-9102-461c-83f7-519a8c45d588
+		summarizeBy: sum
+		sourceColumn: is_full_refund
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_gmv
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 0ce33521-d537-4980-b2ee-a95831330cd8
+		summarizeBy: sum
+		sourceColumn: net_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition delivered_orders = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "zippto_night_owl", [ReturnSingleDatabase=true]),
+				    zippto_night_owl_delivered_orders = Source{[Schema="zippto_night_owl", Item="delivered_orders"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        zippto_night_owl_delivered_orders,
+				        {
+				            "order_id",
+				            "customer_id",
+				            "store_id",
+				            "rider_id",
+				            "city",
+				            "gmv",
+				            "discount",
+				            "delivery_fee",
+				            "promo_code",
+				            "promised_minutes",
+				            "delivered_minutes",
+				            "created_at_ist",
+				            "order_date_ist",
+				            "order_hour_ist",
+				            "is_night",
+				            "is_since_launch",
+				            "has_promo",
+				            "is_on_time",
+				            "refund_order_id",
+				            "refund_gmv",
+				            "refund_abs_gmv",
+				            "is_refunded",
+				            "is_full_refund",
+				            "net_gmv"
+				        }
+				    ),
+				    ChangedTypes = Table.TransformColumnTypes(
+				        SelectedColumns,
+				        {
+				            {"order_id", type text},
+				            {"customer_id", type text},
+				            {"store_id", type text},
+				            {"rider_id", type text},
+				            {"city", type text},
+				            {"gmv", Currency.Type},
+				            {"discount", Currency.Type},
+				            {"delivery_fee", Currency.Type},
+				            {"promo_code", type text},
+				            {"promised_minutes", Int64.Type},
+				            {"delivered_minutes", Int64.Type},
+				            {"created_at_ist", type datetime},
+				            {"order_date_ist", type date},
+				            {"order_hour_ist", Int64.Type},
+				            {"is_night", Int64.Type},
+				            {"is_since_launch", Int64.Type},
+				            {"has_promo", Int64.Type},
+				            {"is_on_time", Int64.Type},
+				            {"refund_order_id", type text},
+				            {"refund_gmv", Currency.Type},
+				            {"refund_abs_gmv", Currency.Type},
+				            {"is_refunded", Int64.Type},
+				            {"is_full_refund", Int64.Type},
+				            {"net_gmv", Currency.Type}
+				        }
+				    )
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

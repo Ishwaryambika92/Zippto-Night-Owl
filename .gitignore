@@ -1,0 +1,27 @@
+# Secrets and local environment files
+.env
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Local backups (kept locally, not tracked in Git)
+backups/
+
+# Power BI local cache, per-user settings, and legacy PBIX copy
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+Zippto_Night_Owl_Dashboard.pbix
+
+# Duplicate TMDL View scripts (already tracked under scripts/power_bi/waves/)
+Zippto_Night_Owl_Dashboard.SemanticModel/TMDLScripts/
+
+# Large cleaned CSVs (>50 MB; regenerated from data/raw/ via scripts/run_cleaning.py)
+data/cleaned/orders_delivered.csv
+data/cleaned/orders_cleaned_all.csv

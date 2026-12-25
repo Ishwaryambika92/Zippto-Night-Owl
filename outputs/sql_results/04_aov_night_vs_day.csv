@@ -1,0 +1,3 @@
+hour_band,delivered_orders,gross_gmv,aov_gmv,avg_discount,avg_gmv_after_discount,avg_net_gmv,min_gmv,max_gmv,stddev_gmv
+Night (00:00-03:59 IST),29343,13940154.26,475.08,10.84,464.24,462.16,53.51,3368.80,225.95
+Day (04:00-23:59 IST),144383,83063651.18,575.30,11.73,563.57,564.89,74.60,3625.27,272.45

@@ -1,0 +1,15 @@
+createOrReplace
+
+	ref table DimMeasures
+
+		measure 'Exp Adjusted Treatment-Arm Impact' = ```
+				VAR TreatUsers =
+					CALCULATE(
+						[Assigned Users],
+						experiment_assignment[experiment_group] = "free_delivery"
+					)
+				RETURN
+					[Exp Var CM Diff per User] * TreatUsers
+				```
+			formatString: +"₹"#,##0.00;-"₹"#,##0.00;"₹"0.00
+			displayFolder: 05_Experiment_ITT

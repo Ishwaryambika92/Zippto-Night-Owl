@@ -1,0 +1,674 @@
+// Zippto Night Owl — Final Validated Bulk TMDL Script (70 Missing Measures)
+// Target: Existing DimMeasures table ONLY
+// Preserves existing 4 measures: Total Orders, Night Orders, Day Orders, Night Order Share %
+//
+// How to apply safely in Power BI Desktop:
+//   1. Open Zippto_Night_Owl_Dashboard.pbix
+//   2. Open TMDL View (left sidebar below Model View)
+//   3. Paste this entire script -> inspect preview -> click Apply
+//   4. Confirm zero red squiggles or warnings before clicking Save
+
+createOrReplace
+
+ref table DimMeasures
+
+	measure 'Post-Launch Delivered Orders' = ```
+			CALCULATE(
+			    [Total Orders],
+			    DimDate[is_since_launch] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Gross GMV' = ```
+			SUM( delivered_orders[gmv] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Refund GMV (Signed)' = ```
+			SUM( delivered_orders[refund_gmv] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Refund GMV (Absolute)' = ```
+			SUM( delivered_orders[refund_abs_gmv] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Net GMV' = ```
+			SUM( delivered_orders[net_gmv] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Total Discount' = ```
+			SUM( delivered_orders[discount] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Total Delivery Fee' = ```
+			SUM( delivered_orders[delivery_fee] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Gross AOV' = ```
+			DIVIDE( [Gross GMV], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Net AOV' = ```
+			DIVIDE( [Net GMV], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Avg Discount per Order' = ```
+			DIVIDE( [Total Discount], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Hour Band Order Share %' = ```
+			DIVIDE(
+			    [Total Orders],
+			    CALCULATE(
+			        [Total Orders],
+			        ALLSELECTED( rider_hourly_cost )
+			    )
+			)
+			```
+		formatString: 0.00%
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'City Net GMV Share %' = ```
+			DIVIDE(
+			    [Net GMV],
+			    CALCULATE(
+			        [Net GMV],
+			        ALLSELECTED( stores[city] )
+			    )
+			)
+			```
+		formatString: 0.00%
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Orders per Operating Hour' = ```
+			VAR SelectedOperatingDays =
+			    COUNTROWS( VALUES( DimDate[date] ) )
+			VAR HoursPerDay =
+			    COUNTROWS( VALUES( rider_hourly_cost[hour] ) )
+			RETURN
+			    DIVIDE( [Total Orders], SelectedOperatingDays * HoursPerDay )
+			```
+		formatString: #,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'Orders per Store-Hour' = ```
+			VAR SelectedOperatingDays =
+			    COUNTROWS( VALUES( DimDate[date] ) )
+			VAR SelectedNightHours =
+			    CALCULATE(
+			        COUNTROWS( VALUES( rider_hourly_cost[hour] ) ),
+			        rider_hourly_cost[is_night] = 1
+			    )
+			VAR SelectedDayHours =
+			    CALCULATE(
+			        COUNTROWS( VALUES( rider_hourly_cost[hour] ) ),
+			        rider_hourly_cost[is_night] = 0
+			    )
+			VAR NightStoreCount =
+			    CALCULATE(
+			        COUNTROWS( stores ),
+			        stores[night_enabled] = 1
+			    )
+			VAR AllStoreCount =
+			    COUNTROWS( stores )
+			VAR StoreHoursPerDay =
+			    ( SelectedNightHours * NightStoreCount )
+			        + ( SelectedDayHours * AllStoreCount )
+			RETURN
+			    DIVIDE( [Total Orders], SelectedOperatingDays * StoreHoursPerDay )
+			```
+		formatString: #,##0.00
+		displayFolder: 01_Orders_and_GMV
+
+	measure 'On-Time Orders' = ```
+			CALCULATE(
+			    [Total Orders],
+			    delivered_orders[is_on_time] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Late Orders' = ```
+			CALCULATE(
+			    [Total Orders],
+			    delivered_orders[is_on_time] = 0
+			)
+			```
+		formatString: #,##0
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'On-Time Delivery %' = ```
+			DIVIDE( [On-Time Orders], [Total Orders] )
+			```
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Late Delivery %' = ```
+			DIVIDE( [Late Orders], [Total Orders] )
+			```
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'On-Time Gap (Night vs Day pp)' = ```
+			VAR NightOnTime =
+			    CALCULATE(
+			        [On-Time Delivery %],
+			        ALL( rider_hourly_cost ),
+			        rider_hourly_cost[is_night] = 1
+			    )
+			VAR DayOnTime =
+			    CALCULATE(
+			        [On-Time Delivery %],
+			        ALL( rider_hourly_cost ),
+			        rider_hourly_cost[is_night] = 0
+			    )
+			RETURN
+			    ( NightOnTime - DayOnTime ) * 100
+			```
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Avg Promised Minutes' = ```
+			AVERAGE( delivered_orders[promised_minutes] )
+			```
+		formatString: 0.00
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Avg Delivered Minutes' = ```
+			AVERAGE( delivered_orders[delivered_minutes] )
+			```
+		formatString: 0.00
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Refunded Orders' = ```
+			CALCULATE(
+			    [Total Orders],
+			    delivered_orders[is_refunded] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Refunded Order %' = ```
+			DIVIDE( [Refunded Orders], [Total Orders] )
+			```
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Refund Rate by GMV %' = ```
+			DIVIDE( [Refund GMV (Absolute)], [Gross GMV] )
+			```
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Refund Rate Gap (Night vs Day pp)' = ```
+			VAR NightRef =
+			    CALCULATE(
+			        [Refund Rate by GMV %],
+			        ALL( rider_hourly_cost ),
+			        rider_hourly_cost[is_night] = 1
+			    )
+			VAR DayRef =
+			    CALCULATE(
+			        [Refund Rate by GMV %],
+			        ALL( rider_hourly_cost ),
+			        rider_hourly_cost[is_night] = 0
+			    )
+			RETURN
+			    ( NightRef - DayRef ) * 100
+			```
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Avg Refund Severity %' = ```
+			VAR RefundedParentGMV =
+			    CALCULATE(
+			        [Gross GMV],
+			        delivered_orders[is_refunded] = 1
+			    )
+			RETURN
+			    DIVIDE( [Refund GMV (Absolute)], RefundedParentGMV )
+			```
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+
+	measure 'Net Revenue (Formula 1)' = ```
+			VAR GrossMarginRate =
+			    MAX( business_costs[gross_margin_on_goods] )
+			RETURN
+			    GrossMarginRate * ( [Net GMV] - [Total Discount] )
+			        + [Total Delivery Fee]
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Net Revenue per Order' = ```
+			DIVIDE( [Net Revenue (Formula 1)], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Rider Cost' = ```
+			SUMX(
+			    delivered_orders,
+			    RELATED( rider_hourly_cost[rider_cost_per_order] )
+			)
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Rider Cost per Order' = ```
+			DIVIDE( [Rider Cost], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Packaging Cost' = ```
+			VAR PkgRate =
+			    MAX( business_costs[packaging_cost_per_order] )
+			RETURN
+			    [Total Orders] * PkgRate
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Packaging Cost per Order' = ```
+			DIVIDE( [Packaging Cost], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Night Store Fixed Cost' = ```
+			VAR NightHoursSelected =
+			    CALCULATE(
+			        COUNTROWS( VALUES( rider_hourly_cost[hour] ) ),
+			        rider_hourly_cost[is_night] = 1
+			    )
+			RETURN
+			    IF(
+			        NightHoursSelected > 0,
+			        COALESCE( SUM( FactStoreNights[night_store_cost] ), 0 ),
+			        0
+			    )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Store Cost per Order' = ```
+			DIVIDE( [Night Store Fixed Cost], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Total Cost (Formula 1)' = ```
+			[Rider Cost] + [Packaging Cost] + [Night Store Fixed Cost]
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Variable CM (Pre-Store)' = ```
+			[Net Revenue (Formula 1)] - [Rider Cost] - [Packaging Cost]
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Variable CM per Order' = ```
+			DIVIDE( [Variable CM (Pre-Store)], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Contribution Margin' = ```
+			[Net Revenue (Formula 1)] - [Total Cost (Formula 1)]
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'CM per Order' = ```
+			DIVIDE( [Contribution Margin], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'CM % of Net Revenue' = ```
+			DIVIDE( [Contribution Margin], [Net Revenue (Formula 1)] )
+			```
+		formatString: 0.00%
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'CM % of Net GMV' = ```
+			DIVIDE( [Contribution Margin], [Net GMV] )
+			```
+		formatString: 0.00%
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'CM Gap (Night - Day per Order)' = ```
+			VAR NightCMOrd =
+			    CALCULATE(
+			        [CM per Order],
+			        ALL( rider_hourly_cost ),
+			        rider_hourly_cost[is_night] = 1
+			    )
+			VAR DayCMOrd =
+			    CALCULATE(
+			        [CM per Order],
+			        ALL( rider_hourly_cost ),
+			        rider_hourly_cost[is_night] = 0
+			    )
+			RETURN
+			    NightCMOrd - DayCMOrd
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Store-Nights Count' = ```
+			COUNTROWS( FactStoreNights )
+			```
+		formatString: #,##0
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Break-Even Night Orders' = ```
+			VAR NightFixedCost =
+			    CALCULATE(
+			        SUM( FactStoreNights[night_store_cost] ),
+			        KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+			        ALL( rider_hourly_cost )
+			    )
+			VAR NightVarCMPerOrder =
+			    CALCULATE(
+			        [Variable CM per Order],
+			        KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+			        ALL( rider_hourly_cost ),
+			        rider_hourly_cost[is_night] = 1
+			    )
+			RETURN
+			    IF(
+			        NightFixedCost > 0 && NightVarCMPerOrder > 0,
+			        ROUNDUP( DIVIDE( NightFixedCost, NightVarCMPerOrder ), 0 ),
+			        BLANK()
+			    )
+			```
+		formatString: #,##0
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'Break-Even Orders per Store-Night' = ```
+			DIVIDE( [Break-Even Night Orders], [Store-Nights Count] )
+			```
+		formatString: 0.00
+		displayFolder: 03_Unit_Economics_Formula1
+
+	measure 'CM Formula 1b (Prop. Discount)' = ```
+			VAR GrossMarginRate =
+			    MAX( business_costs[gross_margin_on_goods] )
+			VAR NetRev1b =
+			    SUMX(
+			        delivered_orders,
+			        VAR KeptRatio =
+			            DIVIDE( delivered_orders[net_gmv], delivered_orders[gmv], 0 )
+			        RETURN
+			            GrossMarginRate * ( delivered_orders[net_gmv] - delivered_orders[discount] * KeptRatio )
+			                + delivered_orders[delivery_fee]
+			    )
+			RETURN
+			    NetRev1b - [Total Cost (Formula 1)]
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+
+	measure 'CM Formula 1b per Order' = ```
+			DIVIDE( [CM Formula 1b (Prop. Discount)], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+
+	measure 'CM Formula 2 (100% Refund Loss)' = ```
+			VAR GrossMarginRate =
+			    MAX( business_costs[gross_margin_on_goods] )
+			RETURN
+			    [Contribution Margin]
+			        - ( 1 - GrossMarginRate ) * [Refund GMV (Absolute)]
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+
+	measure 'CM Formula 2 per Order' = ```
+			DIVIDE( [CM Formula 2 (100% Refund Loss)], [Total Orders] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+
+	measure 'Unique Customers' = ```
+			DISTINCTCOUNT( delivered_orders[customer_id] )
+			```
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+
+	measure 'Night Customers (1+)' = ```
+			CALCULATE(
+			    DISTINCTCOUNT( delivered_orders[customer_id] ),
+			    KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+			    rider_hourly_cost[is_night] = 1
+			)
+			```
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+
+	measure 'Repeat Night Customers (2+)' = ```
+			VAR CustNightCounts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(
+			            VALUES( delivered_orders[customer_id] ),
+			            KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+			            rider_hourly_cost[is_night] = 1
+			        ),
+			        "NightOrders",
+			            CALCULATE(
+			                [Night Orders],
+			                KEEPFILTERS( DimDate[is_since_launch] = 1 )
+			            )
+			    )
+			RETURN
+			    COUNTROWS( FILTER( CustNightCounts, [NightOrders] >= 2 ) )
+			```
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+
+	measure 'One-Time Night Customers' = ```
+			[Night Customers (1+)] - [Repeat Night Customers (2+)]
+			```
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+
+	measure 'Night Repeat Rate %' = ```
+			DIVIDE( [Repeat Night Customers (2+)], [Night Customers (1+)] )
+			```
+		formatString: 0.00%
+		displayFolder: 04_Customers_and_Repeat
+
+	measure 'Day Repeat Rate %' = ```
+			VAR CustDayCounts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(
+			            VALUES( delivered_orders[customer_id] ),
+			            KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+			            rider_hourly_cost[is_night] = 0
+			        ),
+			        "DayOrders",
+			            CALCULATE(
+			                [Day Orders],
+			                KEEPFILTERS( DimDate[is_since_launch] = 1 )
+			            )
+			    )
+			VAR DayCustomers1Plus = COUNTROWS( CustDayCounts )
+			VAR DayRepeat2Plus = COUNTROWS( FILTER( CustDayCounts, [DayOrders] >= 2 ) )
+			RETURN
+			    DIVIDE( DayRepeat2Plus, DayCustomers1Plus )
+			```
+		formatString: 0.00%
+		displayFolder: 04_Customers_and_Repeat
+
+	measure 'Avg Night Orders per Customer' = ```
+			VAR PostLaunchNightOrders =
+			    CALCULATE(
+			        [Night Orders],
+			        KEEPFILTERS( DimDate[is_since_launch] = 1 )
+			    )
+			RETURN
+			    DIVIDE( PostLaunchNightOrders, [Night Customers (1+)] )
+			```
+		formatString: 0.00
+		displayFolder: 04_Customers_and_Repeat
+
+	measure 'Assigned Users' = ```
+			COUNTROWS( experiment_assignment )
+			```
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Experiment Night Orders' = ```
+			CALCULATE(
+			    COUNTROWS( delivered_orders ),
+			    DimDate[is_since_launch] = 1,
+			    rider_hourly_cost[is_night] = 1,
+			    TREATAS(
+			        VALUES( experiment_assignment[customer_id] ),
+			        delivered_orders[customer_id]
+			    )
+			)
+			```
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Night Orders per Assigned User' = ```
+			DIVIDE( [Experiment Night Orders], [Assigned Users] )
+			```
+		formatString: 0.0000
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Users with 1+ Night Order' = ```
+			CALCULATE(
+			    DISTINCTCOUNT( delivered_orders[customer_id] ),
+			    DimDate[is_since_launch] = 1,
+			    rider_hourly_cost[is_night] = 1,
+			    TREATAS(
+			        VALUES( experiment_assignment[customer_id] ),
+			        delivered_orders[customer_id]
+			    )
+			)
+			```
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Zero-Order Users' = ```
+			[Assigned Users] - [Exp Users with 1+ Night Order]
+			```
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Activation Rate % (1+)' = ```
+			DIVIDE( [Exp Users with 1+ Night Order], [Assigned Users] )
+			```
+		formatString: 0.00%
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Free Delivery Orders per User' = ```
+			CALCULATE(
+			    [Night Orders per Assigned User],
+			    experiment_assignment[experiment_group] = "free_delivery"
+			)
+			```
+		formatString: 0.0000
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Control Orders per User' = ```
+			CALCULATE(
+			    [Night Orders per Assigned User],
+			    experiment_assignment[experiment_group] = "control"
+			)
+			```
+		formatString: 0.0000
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Abs Diff (Orders per User)' = ```
+			[Exp Free Delivery Orders per User] - [Exp Control Orders per User]
+			```
+		formatString: +0.0000;-0.0000;0.0000
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Relative Lift %' = ```
+			DIVIDE(
+			    [Exp Abs Diff (Orders per User)],
+			    [Exp Control Orders per User]
+			)
+			```
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Variable CM (Pre-Store)' = ```
+			CALCULATE(
+			    [Variable CM (Pre-Store)],
+			    DimDate[is_since_launch] = 1,
+			    rider_hourly_cost[is_night] = 1,
+			    TREATAS(
+			        VALUES( experiment_assignment[customer_id] ),
+			        delivered_orders[customer_id]
+			    )
+			)
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Variable CM per Assigned User' = ```
+			DIVIDE( [Exp Variable CM (Pre-Store)], [Assigned Users] )
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Var CM Diff per User' = ```
+			VAR TreatVarCMUser =
+			    CALCULATE(
+			        [Exp Variable CM per Assigned User],
+			        experiment_assignment[experiment_group] = "free_delivery"
+			    )
+			VAR CtrlVarCMUser =
+			    CALCULATE(
+			        [Exp Variable CM per Assigned User],
+			        experiment_assignment[experiment_group] = "control"
+			    )
+			RETURN
+			    TreatVarCMUser - CtrlVarCMUser
+			```
+		formatString: +"₹"#,##0.00;-"₹"#,##0.00;"₹"0.00
+		displayFolder: 05_Experiment_ITT
+
+	measure 'Exp Adjusted Treatment-Arm Impact' = ```
+			VAR TreatUsers =
+			    CALCULATE(
+			        [Assigned Users],
+			        experiment_assignment[experiment_group] = "free_delivery"
+			    )
+			RETURN
+			    [Exp Var CM Diff per User] * TreatUsers
+			```
+		formatString: +"₹"#,##0.00;-"₹"#,##0.00;"₹"0.00
+		displayFolder: 05_Experiment_ITT

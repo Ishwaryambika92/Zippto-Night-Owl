@@ -1,0 +1,4 @@
+source_system,timestamp_format,timezone_in_raw,raw_row_count,pct_of_raw_rows,removed_duplicate_rows,quarantined_unique_test_rows,surviving_prod_rows
+legacy_pos,ISO_UTC_Z (YYYY-MM-DDTHH:MM:SSZ),UTC,102224,30.04,1857,249,100118
+app,NAIVE_IST (YYYY-MM-DD HH:MM:SS),IST (naive),238025,69.96,1845,651,235529
+ALL,ALL_FORMATS (0 NULL / 0 malformed),MIXED (UTC + IST),340249,100.0,3702,900,335647

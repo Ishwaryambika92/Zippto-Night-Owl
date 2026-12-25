@@ -1,0 +1,152 @@
+table DimDate
+	lineageTag: 69c62702-2f0c-4e46-aede-e1a4802fd640
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 0c7aaa7a-266f-4b5d-adea-04d221ef6686
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ca169d3-8f1c-45eb-b884-6033f66a2750
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 327eac1c-faef-401c-8413-d1bc793e233b
+		summarizeBy: sum
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 7623d177-5304-4701-b463-352d534777ab
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a9a1158-2167-4f3f-ab1f-7f3d190aae7f
+		summarizeBy: sum
+		sourceColumn: week_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_label
+		dataType: string
+		lineageTag: 8cf89c40-409e-42fc-8e5d-e64875e784c0
+		summarizeBy: none
+		sourceColumn: week_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: e68cf3cd-60ea-465c-967b-402da4dd4653
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d8c5d08-63ab-4048-940b-75f2c72a60fe
+		summarizeBy: sum
+		sourceColumn: day_of_week_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_since_launch
+		dataType: int64
+		formatString: 0
+		lineageTag: 827a5594-590b-439c-b9d1-087f7fe0578f
+		summarizeBy: sum
+		sourceColumn: is_since_launch
+
+		annotation SummarizationSetBy = Automatic
+
+	column launch_period_label
+		dataType: string
+		lineageTag: 7652af0a-42ab-44b8-a10f-94419fe1e0c6
+		summarizeBy: none
+		sourceColumn: launch_period_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column launch_period_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 26e7eace-0b9e-4609-9796-639b2b4eef18
+		summarizeBy: sum
+		sourceColumn: launch_period_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2026, 8, 3),
+				    EndDate = #date(2026, 11, 22),
+				    LaunchDate = #date(2026, 9, 28),
+				    DayCount = Duration.Days(EndDate - StartDate) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    BaseTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"date"}, null, ExtraValues.Error),
+				    TypedDate = Table.TransformColumnTypes(BaseTable, {{"date", type date}}),
+				    AddedYear = Table.AddColumn(TypedDate, "year", each Date.Year([date]), Int64.Type),
+				    AddedMonthNum = Table.AddColumn(AddedYear, "month_number", each Date.Month([date]), Int64.Type),
+				    AddedMonthName = Table.AddColumn(AddedMonthNum, "month_name", each Date.MonthName([date]), type text),
+				    AddedWeekNum = Table.AddColumn(
+				        AddedMonthName,
+				        "week_number",
+				        each Number.IntegerDivide(Duration.Days([date] - StartDate), 7) + 1,
+				        Int64.Type
+				    ),
+				    AddedWeekLabel = Table.AddColumn(AddedWeekNum, "week_label", each "Week " & Text.From([week_number]), type text),
+				    AddedDayName = Table.AddColumn(AddedWeekLabel, "day_name", each Date.DayOfWeekName([date]), type text),
+				    AddedDayOfWeekSort = Table.AddColumn(
+				        AddedDayName,
+				        "day_of_week_sort",
+				        each Date.DayOfWeek([date], Day.Monday) + 1,
+				        Int64.Type
+				    ),
+				    AddedSinceLaunch = Table.AddColumn(
+				        AddedDayOfWeekSort,
+				        "is_since_launch",
+				        each if [date] >= LaunchDate then 1 else 0,
+				        Int64.Type
+				    ),
+				    AddedLaunchLabel = Table.AddColumn(
+				        AddedSinceLaunch,
+				        "launch_period_label",
+				        each if [is_since_launch] = 1 then "Since Launch (Wk 9-16)" else "Pre-Launch (Wk 1-8)",
+				        type text
+				    ),
+				    AddedLaunchSort = Table.AddColumn(
+				        AddedLaunchLabel,
+				        "launch_period_sort",
+				        each if [is_since_launch] = 1 then 2 else 1,
+				        Int64.Type
+				    )
+				in
+				    AddedLaunchSort
+
+	annotation PBI_ResultType = Table

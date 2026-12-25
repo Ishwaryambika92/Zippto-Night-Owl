@@ -1,0 +1,2 @@
+cleaned_prod_events,distinct_prod_order_ids,duplicate_prod_order_ids_remaining,prod_order_ids_with_raw_duplicate,delivered_rows,refunded_rows,cancelled_rows
+335647,335647,0,3685,316981,10005,8661

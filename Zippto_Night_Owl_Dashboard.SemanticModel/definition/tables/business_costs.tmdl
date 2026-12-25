@@ -1,0 +1,72 @@
+table business_costs
+	lineageTag: 594fc055-4d30-447a-9676-8ff10c0f3cfe
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: e6c22d39-9259-4e64-ac8a-782c652ea13c
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_margin_on_goods
+		dataType: double
+		lineageTag: 3fc09350-a42a-44f5-a1fc-7e0d4f0fd15c
+		summarizeBy: sum
+		sourceColumn: gross_margin_on_goods
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column packaging_cost_per_order
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: c9733a51-c530-4249-b759-acaa6e6ab469
+		summarizeBy: sum
+		sourceColumn: packaging_cost_per_order
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column night_store_cost_per_store_per_night_inr
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 810858a6-9367-40d0-bc27-3e4f7f0e6186
+		summarizeBy: sum
+		sourceColumn: night_store_cost_per_store_per_night_inr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column notes
+		dataType: string
+		lineageTag: a2572d70-70c5-4c3f-a5af-80a8ae680d38
+		summarizeBy: none
+		sourceColumn: notes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition business_costs = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "zippto_night_owl", [ReturnSingleDatabase=true]),
+				    BusinessCostsTable = Source{[Schema="zippto_night_owl", Item="business_costs"]}[Data],
+				    ChangedTypes = Table.TransformColumnTypes(
+				        BusinessCostsTable,
+				        {
+				            {"id", Int64.Type},
+				            {"gross_margin_on_goods", type number},
+				            {"packaging_cost_per_order", Currency.Type},
+				            {"night_store_cost_per_store_per_night_inr", Currency.Type},
+				            {"notes", type text}
+				        }
+				    )
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,18 @@
+check_id,category,description,expected,actual,status,details
+V01,Row Counts,Raw orders.csv row count,340249,340249,PASS,
+V02,Deduplication,Duplicate rows removed,3702,3702,PASS,"Exact pairs=1133, Non-identical pairs=2569; non-test=3685, test=17"
+V03,Test Quarantine,Raw test rows quarantined,917,917,PASS,"Unique test order_ids=900, duplicate test copies=17"
+V04,Row Counts,Unique production events remaining (orders_cleaned_all),335647,335647,PASS,
+V05,Status Split,Delivered production orders,316981,316981,PASS,
+V06,Status Split,Unique production refund rows,10005,10005,PASS,
+V07,Status Split,Unique production cancelled rows,8661,8661,PASS,
+V08,Row Counts,Status tables sum equals orders_cleaned_all,335647,335647,PASS,
+V09,Uniqueness,Zero duplicate production order_ids,0,0,PASS,
+V10,Standardization,Zero unmapped or non-canonical cities,0,0,PASS,"Canonical cities observed: ['Bengaluru', 'Gurugram', 'Hyderabad', 'Mumbai']"
+V11,Timestamps,Zero invalid (NaT) timestamps after conversion,0,0,PASS,IST range: 2026-08-03 06:00:31 to 2026-11-23 05:03:47
+V12,Timestamps,Raw UTC rows (legacy_pos) documented,102224,102224,PASS,Retained UTC-origin rows in production cleaned table: 100118
+V13,Refund Linkage,Delivered orders flagged is_refunded match orders_refunded count,10005,10005,PASS,"Full refunds=66, Partial refunds=9939"
+V14,Missing Values,delivered_minutes preserved as NaN on non-delivered & 0 missing on delivered,0 missing on delivered / 0 filled on cancelled+refunded,"delivered_missing=0, non_delivered_filled=0, promo_discount_mismatch=0",PASS,
+V15,Financial Conservation,"Zero unexpected loss across GMV, discount, delivery_fee & net_gmv",< 0.001 delta,"gmv_delta=0.000000, disc_delta=0.000000, fee_delta=0.000000, net_gmv_delta=0.000000",PASS,"Production Delivered GMV=179,631,206.20, Refund GMV=-3,374,553.45, Delivered Net GMV=176,256,652.75, Cancelled GMV=4,844,611.57"
+V16,Referential Integrity,"All production FKs, city matches, dimension PKs, and cost tables valid",0,"unmatched_cust=0, unmatched_store=0, unmatched_rider=0, store_city_mismatch=0, rider_city_mismatch=0, cust_city_mismatch=0",PASS,
+V17,Source Integrity,All 9 files in data/raw/ remain byte-for-byte unchanged,True,True,PASS,Verified SHA-256 & mtime across 9 raw files

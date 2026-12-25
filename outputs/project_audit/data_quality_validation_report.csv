@@ -1,0 +1,8 @@
+check_name,raw_value,cleaned_value,audit_evidence,status,notes
+Raw order row count,340249,335647 clean prod events,"data/raw/orders.csv = 340,249 rows",PASS,"316,981 delivered + 10,005 refunded + 8,661 cancelled = 335,647"
+Duplicate order rows removed,3702 duplicates,0 duplicate order_ids remaining,"data/audit/duplicate_rows_removed.csv = 3,702 rows; 0 dup IDs in orders_delivered.csv",PASS,"1,857 legacy_pos + 1,845 app removed"
+Test orders quarantined,900 unique test rows,0 test orders in prod,"Q11 CSV: 249 legacy_pos + 651 app = 900 quarantined",PASS,"No data/audit/test_orders_removed.csv path (check audit folder naming)"
+City spelling standardization,"13 variants (Bengaluru, Bangalore, BLR, bengaluru , Mumbai, Bombay, mumbai, Gurugram, Gurgaon, gurugram, Hyderabad, hyderabad , Hyd)","4 standard cities (Bengaluru 107,135; Mumbai 97,030; Gurugram 56,772; Hyderabad 56,044)","Independently counted in orders.csv vs orders_delivered.csv",PASS,"100% standardized, 0 nulls"
+UTC vs IST timestamp normalization,"102,224 UTC_Z (30.04%) + 238,025 NAIVE_IST (69.96%)","All timestamps normalized to IST (Asia/Kolkata)","Independently counted Z-terminated timestamps in orders.csv = 102,224",PASS,"Matches Q11 output 100%"
+Refund linkage to parent orders,"10,005 REFUNDED rows (+6.00h timestamp lag)","10,005 linked 1:1 to parent delivered orders (0 on cancelled)",docs/analysis/contribution_margin_accounting.md & refund_linkage_diagnostics.md,PASS,"Prevents 2,946 day->night and 1,357 night->day misclassifications"
+Delivered / Refunded / Cancelled partition,335647 clean events,"316,981 delivered; 10,005 refunded; 8,661 cancelled",Exact sum check = 335,647,PASS,"Matches Q1 and Q10 100%"

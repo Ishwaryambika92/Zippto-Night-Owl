@@ -1,0 +1,57 @@
+table experiment_assignment
+	lineageTag: b5a3b9e3-ea9b-4752-acfa-2a0beb158a5a
+
+	column customer_id
+		dataType: string
+		lineageTag: 1b6de7e1-5e58-429d-a33d-4ae99e86aa4f
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column experiment_group
+		dataType: string
+		lineageTag: 570301f1-e479-4189-9f89-555954c40713
+		summarizeBy: none
+		sourceColumn: experiment_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column assigned_at
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b48cc06f-7017-4bc6-bef7-645100307abb
+		summarizeBy: none
+		sourceColumn: assigned_at
+
+		variation Variation
+			isDefault
+			relationship: 2a7a33cf-75f8-40f4-aabb-2fadf74404b8
+			defaultHierarchy: LocalDateTable_b4c690bb-be89-41bf-969b-c751080aba4a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition experiment_assignment = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "zippto_night_owl", [ReturnSingleDatabase=true]),
+				    ExperimentTable = Source{[Schema="zippto_night_owl", Item="experiment_assignment"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        ExperimentTable,
+				        {"customer_id", "experiment_group", "assigned_at"}
+				    ),
+				    ChangedTypes = Table.TransformColumnTypes(
+				        SelectedColumns,
+				        {
+				            {"customer_id", type text},
+				            {"experiment_group", type text},
+				            {"assigned_at", type date}
+				        }
+				    )
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 1524,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 2222.90232873605,
+            "y": 75
+          },
+          "nodeIndex": "MySQL database",
+          "nodeLineageTag": "ecbcbd30-7285-4f97-8584-496e59226c8b",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1420.90232873605,
+            "y": 75
+          },
+          "nodeIndex": "business_costs",
+          "nodeLineageTag": "594fc055-4d30-447a-9676-8ff10c0f3cfe",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 902.68529928167459,
+            "y": 70.826111594406129
+          },
+          "nodeIndex": "customers",
+          "nodeLineageTag": "0aed8c01-0549-42b6-b402-4f7e98a47bb5",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 618.43976637237768,
+            "y": -25
+          },
+          "nodeIndex": "delivered_orders",
+          "nodeLineageTag": "0abf2b3f-b134-48f6-88a8-65af95e8d43d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1704.90232873605,
+            "y": 25
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "69c62702-2f0c-4e46-aede-e1a4802fd640",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1186.90232873605,
+            "y": 82.541307225556977
+          },
+          "nodeIndex": "experiment_assignment",
+          "nodeLineageTag": "b5a3b9e3-ea9b-4752-acfa-2a0beb158a5a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -23.008644425359478
+          },
+          "nodeIndex": "FactStoreNights",
+          "nodeLineageTag": "80972c7f-cc1d-4f0b-b0d8-8ad55ded156d",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1988.90232873605,
+            "y": 63
+          },
+          "nodeIndex": "rider_hourly_cost",
+          "nodeLineageTag": "cc6dc167-7f6a-4965-9642-7e4cb8754760",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 334.21253159668572,
+            "y": 33.673698535101721
+          },
+          "nodeIndex": "stores",
+          "nodeLineageTag": "ec024065-08aa-40f7-ab5f-64d97e87bc3e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 2456.90232873605,
+            "y": 123
+          },
+          "nodeIndex": "DimMeasures",
+          "nodeLineageTag": "0e2ec8d2-0549-448e-880c-22ebfc401455",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

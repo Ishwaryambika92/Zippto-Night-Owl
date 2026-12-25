@@ -1,0 +1,5 @@
+rank_lowest_total_cm,rank_lowest_cm_per_order,city,night_delivered_orders,night_enabled_stores,store_nights,zero_order_store_nights,orders_per_store_night,gross_gmv,refund_gmv,net_gmv,discount,delivery_fee,net_revenue,rider_cost,packaging_cost,night_store_cost,total_cost,variable_cm_before_store,var_cm_per_order,store_cost_per_order,total_contribution_margin,cm_per_order,cm_pct_of_net_revenue
+1,2,Gurugram,5239,4,224,0,23.39,2469618.56,-67463.41,2402155.15,57209.25,59625.00,575513.10,303862.00,36673.00,515200.00,855735.00,234978.10,44.85,98.34,-280221.90,-53.49,-48.69
+2,1,Hyderabad,5061,4,224,0,22.59,2420228.80,-58201.10,2362027.70,56052.32,60150.00,567464.58,293538.00,35427.00,515200.00,844165.00,238499.58,47.12,101.80,-276700.42,-54.67,-48.76
+3,3,Mumbai,8973,4,224,0,40.06,4243680.65,-119528.61,4124152.04,96642.38,101675.00,987727.13,520434.00,62811.00,515200.00,1098445.00,404482.13,45.08,57.42,-110717.87,-12.34,-11.21
+4,4,Bengaluru,10070,4,224,0,44.96,4806626.25,-133805.16,4672821.09,108174.99,118275.00,1122497.14,584060.00,70490.00,515200.00,1169750.00,467947.14,46.47,51.16,-47252.86,-4.69,-4.21

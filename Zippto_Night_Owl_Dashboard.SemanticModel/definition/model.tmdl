@@ -1,0 +1,31 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["MySQL database","delivered_orders","customers","experiment_assignment","stores","rider_hourly_cost","business_costs","DimDate","FactStoreNights","DimMeasures"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+ref table 'MySQL database'
+ref table delivered_orders
+ref table DateTableTemplate_5fbf7a40-c906-4031-bfdb-a3925108a870
+ref table LocalDateTable_d835a5b4-a6e3-40e5-9908-e38ab10b3d2d
+ref table customers
+ref table LocalDateTable_68df1305-8dbf-4e61-b587-668d18cbd4ad
+ref table experiment_assignment
+ref table LocalDateTable_b4c690bb-be89-41bf-969b-c751080aba4a
+ref table stores
+ref table rider_hourly_cost
+ref table business_costs
+ref table DimDate
+ref table FactStoreNights
+ref table DimMeasures
+
+ref cultureInfo en-US

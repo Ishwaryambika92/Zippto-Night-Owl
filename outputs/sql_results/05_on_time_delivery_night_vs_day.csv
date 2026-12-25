@@ -1,0 +1,3 @@
+hour_band,delivered_orders,on_time_orders,late_orders,on_time_pct,late_pct,night_minus_day_pp,avg_promised_minutes,avg_delivered_minutes
+Night (00:00-03:59 IST),29343,23566,5777,80.31,19.69,13.73,15.00,12.51
+Day (04:00-23:59 IST),144383,96136,48247,66.58,33.42,13.73,10.00,9.12

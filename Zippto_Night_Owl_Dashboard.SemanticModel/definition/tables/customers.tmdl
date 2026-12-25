@@ -1,0 +1,57 @@
+table customers
+	lineageTag: 0aed8c01-0549-42b6-b402-4f7e98a47bb5
+
+	column customer_id
+		dataType: string
+		lineageTag: 744280e8-85a0-437f-9a6b-3f5ee9de7f99
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 83668e3c-0d66-4597-8e46-8c4401814dbf
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column signup_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 869fffc3-3d4a-47cb-bd68-3f4993e6a93a
+		summarizeBy: none
+		sourceColumn: signup_date
+
+		variation Variation
+			isDefault
+			relationship: ae97d4fa-e413-479b-91f5-dfab4e124c50
+			defaultHierarchy: LocalDateTable_68df1305-8dbf-4e61-b587-668d18cbd4ad.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition customers = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "zippto_night_owl", [ReturnSingleDatabase=true]),
+				    CustomersTable = Source{[Schema="zippto_night_owl", Item="customers"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        CustomersTable,
+				        {"customer_id", "city", "signup_date"}
+				    ),
+				    ChangedTypes = Table.TransformColumnTypes(
+				        SelectedColumns,
+				        {
+				            {"customer_id", type text},
+				            {"city", type text},
+				            {"signup_date", type date}
+				        }
+				    )
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

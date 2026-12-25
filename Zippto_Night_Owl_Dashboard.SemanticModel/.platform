@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Zippto_Night_Owl_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "492d401a-dbed-49f8-82b8-d953bc416037"
+  }
+}

@@ -1,0 +1,67 @@
+createOrReplace
+
+	ref table DimMeasures
+
+		measure 'CM Gap (Night - Day per Order)' = ```
+				VAR NightCMOrd =
+					CALCULATE(
+						[CM per Order],
+						ALL( rider_hourly_cost ),
+						rider_hourly_cost[is_night] = 1
+					)
+				VAR DayCMOrd =
+					CALCULATE(
+						[CM per Order],
+						ALL( rider_hourly_cost ),
+						rider_hourly_cost[is_night] = 0
+					)
+				RETURN
+					NightCMOrd - DayCMOrd
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Break-Even Night Orders' = ```
+				VAR NightFixedCost =
+					CALCULATE(
+						SUM( FactStoreNights[night_store_cost] ),
+						KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+						ALL( rider_hourly_cost )
+					)
+				VAR NightVarCMPerOrder =
+					CALCULATE(
+						[Variable CM per Order],
+						KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+						ALL( rider_hourly_cost ),
+						rider_hourly_cost[is_night] = 1
+					)
+				RETURN
+					IF(
+						NightFixedCost > 0 && NightVarCMPerOrder > 0,
+						ROUNDUP( DIVIDE( NightFixedCost, NightVarCMPerOrder ), 0 ),
+						BLANK()
+					)
+				```
+			formatString: #,##0
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'CM Formula 2 per Order' = ```
+				DIVIDE( [CM Formula 2 (100% Refund Loss)], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03b_Sensitivity_Benchmarks
+
+		measure 'Exp Relative Lift %' = ```
+				DIVIDE(
+					[Exp Abs Diff (Orders per User)],
+					[Exp Control Orders per User]
+				)
+				```
+			formatString: +0.00%;-0.00%;0.00%
+			displayFolder: 05_Experiment_ITT
+
+		measure 'Exp Variable CM per Assigned User' = ```
+				DIVIDE( [Exp Variable CM (Pre-Store)], [Assigned Users] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 05_Experiment_ITT

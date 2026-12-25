@@ -1,0 +1,63 @@
+createOrReplace
+
+	ref table DimMeasures
+
+		measure 'Variable CM per Order' = ```
+				DIVIDE( [Variable CM (Pre-Store)], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'CM per Order' = ```
+				DIVIDE( [Contribution Margin], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'CM % of Net Revenue' = ```
+				DIVIDE( [Contribution Margin], [Net Revenue (Formula 1)] )
+				```
+			formatString: 0.00%
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'CM % of Net GMV' = ```
+				DIVIDE( [Contribution Margin], [Net GMV] )
+				```
+			formatString: 0.00%
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'CM Formula 1b per Order' = ```
+				DIVIDE( [CM Formula 1b (Prop. Discount)], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03b_Sensitivity_Benchmarks
+
+		measure 'CM Formula 2 (100% Refund Loss)' = ```
+				VAR GrossMarginRate =
+					MAX( business_costs[gross_margin_on_goods] )
+				RETURN
+					[Contribution Margin]
+						- ( 1 - GrossMarginRate ) * [Refund GMV (Absolute)]
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03b_Sensitivity_Benchmarks
+
+		measure 'Exp Abs Diff (Orders per User)' = ```
+				[Exp Free Delivery Orders per User] - [Exp Control Orders per User]
+				```
+			formatString: +0.0000;-0.0000;0.0000
+			displayFolder: 05_Experiment_ITT
+
+		measure 'Exp Variable CM (Pre-Store)' = ```
+				CALCULATE(
+					[Variable CM (Pre-Store)],
+					DimDate[is_since_launch] = 1,
+					rider_hourly_cost[is_night] = 1,
+					TREATAS(
+						VALUES( experiment_assignment[customer_id] ),
+						delivered_orders[customer_id]
+					)
+				)
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 05_Experiment_ITT

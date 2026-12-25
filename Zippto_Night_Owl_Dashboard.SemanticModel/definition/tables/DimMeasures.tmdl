@@ -1,0 +1,694 @@
+table DimMeasures
+	lineageTag: 0e2ec8d2-0549-448e-880c-22ebfc401455
+
+	measure 'Total Orders' = ```
+			COUNTROWS(delivered_orders)
+
+			```
+		formatString: #,0
+		lineageTag: 30250698-b608-4d1a-8bdf-863474ef820c
+
+	measure 'Night Orders' = ```
+
+			CALCULATE(
+			    COUNTROWS(delivered_orders),
+			    delivered_orders[is_since_launch] = 1,
+			    delivered_orders[order_hour_ist] >= 0,
+			    delivered_orders[order_hour_ist] <= 3
+			)
+
+			```
+		formatString: #,0
+		lineageTag: 3408e86d-3acb-4cc1-b8c0-f029c0c2cc23
+
+	measure 'Day Orders' = ```
+
+			CALCULATE(
+			    COUNTROWS(delivered_orders),
+			    delivered_orders[is_since_launch] = 1,
+			    delivered_orders[order_hour_ist] >= 4,
+			    delivered_orders[order_hour_ist] <= 23
+			)
+
+			```
+		formatString: #,0
+		lineageTag: 549b3732-57f6-4d97-b287-0f5ee2bf7660
+
+	measure 'Night Order Share %' = ```
+
+			DIVIDE(
+			    [Night Orders],
+			    [Night Orders] + [Day Orders],
+			    0
+			)
+
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c62e69f1-59af-4ece-a7d6-0bc199309b01
+
+	measure 'Post-Launch Delivered Orders' =
+			CALCULATE(
+				[Total Orders],
+				DimDate[is_since_launch] = 1
+			)
+		formatString: #,##0
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 868adb61-bb43-4d14-b26f-3e43d72977b0
+
+	measure 'Gross GMV' = SUM( delivered_orders[gmv] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 8576e0de-2c5d-4827-9594-5f2b1f7348d6
+
+	measure 'Refund GMV (Signed)' = SUM( delivered_orders[refund_gmv] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 19ea0340-d9a1-4d96-9738-a7c64bc7c638
+
+	measure 'Refund GMV (Absolute)' = SUM( delivered_orders[refund_abs_gmv] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: e994c83c-aa55-49d6-9000-6d7b54f878f8
+
+	measure 'Net GMV' = SUM( delivered_orders[net_gmv] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: d579d9df-a44a-42e9-a150-6f04965a9b78
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Total Discount' = SUM( delivered_orders[discount] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 3ef2730f-3d19-4176-8125-485449ee8012
+
+	measure 'Total Delivery Fee' = SUM( delivered_orders[delivery_fee] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: ebf3f4dc-22c9-4cc5-84eb-e6835b0431aa
+
+	measure 'Hour Band Order Share %' =
+			DIVIDE(
+				[Total Orders],
+				CALCULATE(
+					[Total Orders],
+					ALLSELECTED( rider_hourly_cost )
+				)
+			)
+		formatString: 0.00%
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 3ddddbe9-a9a4-401f-b9a6-27c52ad50511
+
+	measure 'Orders per Operating Hour' =
+			VAR SelectedOperatingDays =
+				COUNTROWS( VALUES( DimDate[date] ) )
+			VAR HoursPerDay =
+				COUNTROWS( VALUES( rider_hourly_cost[hour] ) )
+			RETURN
+				DIVIDE( [Total Orders], SelectedOperatingDays * HoursPerDay )
+		formatString: #,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 9a365255-98a3-4f29-877d-a5b21a964e38
+
+	measure 'Orders per Store-Hour' =
+			VAR SelectedOperatingDays =
+				COUNTROWS( VALUES( DimDate[date] ) )
+			VAR SelectedNightHours =
+				CALCULATE(
+					COUNTROWS( VALUES( rider_hourly_cost[hour] ) ),
+					rider_hourly_cost[is_night] = 1
+				)
+			VAR SelectedDayHours =
+				CALCULATE(
+					COUNTROWS( VALUES( rider_hourly_cost[hour] ) ),
+					rider_hourly_cost[is_night] = 0
+				)
+			VAR NightStoreCount =
+				CALCULATE(
+					COUNTROWS( stores ),
+					stores[night_enabled] = 1
+				)
+			VAR AllStoreCount =
+				COUNTROWS( stores )
+			VAR StoreHoursPerDay =
+				( SelectedNightHours * NightStoreCount )
+					+ ( SelectedDayHours * AllStoreCount )
+			RETURN
+				DIVIDE( [Total Orders], SelectedOperatingDays * StoreHoursPerDay )
+		formatString: #,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 72104607-2df1-4e1c-9d8d-b8e2c2f17da6
+
+	measure 'On-Time Orders' =
+			CALCULATE(
+				[Total Orders],
+				delivered_orders[is_on_time] = 1
+			)
+		formatString: #,##0
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 8c981d6d-aa1a-415e-b484-b560ee9ef809
+
+	measure 'Late Orders' =
+			CALCULATE(
+				[Total Orders],
+				delivered_orders[is_on_time] = 0
+			)
+		formatString: #,##0
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: abf74fcd-bd1e-4add-a9b6-ea78a609ec02
+
+	measure 'Avg Promised Minutes' = AVERAGE( delivered_orders[promised_minutes] )
+		formatString: 0.00
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: b5834579-8722-4dd4-92d5-478001ec7345
+
+	measure 'Avg Delivered Minutes' = AVERAGE( delivered_orders[delivered_minutes] )
+		formatString: 0.00
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 051ea782-daa6-4293-a329-8a36be0559bf
+
+	measure 'Refunded Orders' =
+			CALCULATE(
+				[Total Orders],
+				delivered_orders[is_refunded] = 1
+			)
+		formatString: #,##0
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 3f819994-02ec-433a-a031-97c032b4423f
+
+	measure 'Rider Cost' =
+			SUMX(
+				delivered_orders,
+				RELATED( rider_hourly_cost[rider_cost_per_order] )
+			)
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 69362636-6182-46d1-9346-0fe766258e8c
+
+	measure 'Packaging Cost' =
+			VAR PkgRate =
+				MAX( business_costs[packaging_cost_per_order] )
+			RETURN
+				[Total Orders] * PkgRate
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 43a6ac5e-7399-4292-848c-f1c8fedd04f3
+
+	measure 'Night Store Fixed Cost' = ```
+
+			VAR NightOrdersInContext =
+			    CALCULATE(
+			        COUNTROWS(delivered_orders),
+			        KEEPFILTERS(delivered_orders[is_night] = 1)
+			    )
+			RETURN
+			    IF(
+			        NightOrdersInContext > 0,
+			        COALESCE(SUM(FactStoreNights[night_store_cost]), 0),
+			        0
+			    )
+
+			```
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 7f61363b-2fd8-449b-98ca-8eb7c58d34a1
+
+	measure 'Store-Nights Count' = COUNTROWS( FactStoreNights )
+		formatString: #,##0
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: ded7d69b-799f-4b2b-a641-b161884bf56f
+
+	measure 'Unique Customers' = DISTINCTCOUNT( delivered_orders[customer_id] )
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+		lineageTag: 1cbc0026-e492-4967-b02d-82974629023b
+
+	measure 'Night Customers (1+)' =
+			CALCULATE(
+				DISTINCTCOUNT( delivered_orders[customer_id] ),
+				KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+				rider_hourly_cost[is_night] = 1
+			)
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+		lineageTag: 1abe46f1-0e4d-40e2-8d4c-e463015ff27d
+
+	measure 'Repeat Night Customers (2+)' =
+			VAR CustNightCounts =
+				ADDCOLUMNS(
+					CALCULATETABLE(
+						VALUES( delivered_orders[customer_id] ),
+						KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+						rider_hourly_cost[is_night] = 1
+					),
+					"NightOrders",
+						CALCULATE(
+							[Night Orders],
+							KEEPFILTERS( DimDate[is_since_launch] = 1 )
+						)
+				)
+			RETURN
+				COUNTROWS( FILTER( CustNightCounts, [NightOrders] >= 2 ) )
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+		lineageTag: 75ef3c46-a45d-4dc9-a69a-fb2d92132847
+
+	measure 'Day Repeat Rate %' =
+			VAR CustDayCounts =
+				ADDCOLUMNS(
+					CALCULATETABLE(
+						VALUES( delivered_orders[customer_id] ),
+						KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+						rider_hourly_cost[is_night] = 0
+					),
+					"DayOrders",
+						CALCULATE(
+							[Day Orders],
+							KEEPFILTERS( DimDate[is_since_launch] = 1 )
+						)
+				)
+			VAR DayCustomers1Plus = COUNTROWS( CustDayCounts )
+			VAR DayRepeat2Plus = COUNTROWS( FILTER( CustDayCounts, [DayOrders] >= 2 ) )
+			RETURN
+				DIVIDE( DayRepeat2Plus, DayCustomers1Plus )
+		formatString: 0.00%
+		displayFolder: 04_Customers_and_Repeat
+		lineageTag: 3e0b8a74-6aae-4789-ad80-2b08f7556491
+
+	measure 'Assigned Users' = COUNTROWS( experiment_assignment )
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 3b2e5985-ef4b-47e9-919c-f4866db4c149
+
+	measure 'Experiment Night Orders' =
+			CALCULATE(
+				COUNTROWS( delivered_orders ),
+				DimDate[is_since_launch] = 1,
+				rider_hourly_cost[is_night] = 1,
+				TREATAS(
+					VALUES( experiment_assignment[customer_id] ),
+					delivered_orders[customer_id]
+				)
+			)
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 001c07da-a87d-40d3-8eaa-4fc2bc3420ac
+
+	measure 'Exp Users with 1+ Night Order' =
+			CALCULATE(
+				DISTINCTCOUNT( delivered_orders[customer_id] ),
+				DimDate[is_since_launch] = 1,
+				rider_hourly_cost[is_night] = 1,
+				TREATAS(
+					VALUES( experiment_assignment[customer_id] ),
+					delivered_orders[customer_id]
+				)
+			)
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 2ae463a2-a183-4178-a549-bb4ced609209
+
+	measure 'Gross AOV' = DIVIDE( [Gross GMV], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 75cdc765-2082-4670-ae80-7c1c87bc8da8
+
+	measure 'Net AOV' = DIVIDE( [Net GMV], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: ed9177a6-733f-46a7-8860-4712f2bd4c22
+
+	measure 'Avg Discount per Order' = DIVIDE( [Total Discount], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: 7bfa2d11-c31d-4ddd-9824-1df230d06321
+
+	measure 'City Net GMV Share %' =
+			DIVIDE(
+				[Net GMV],
+				CALCULATE(
+					[Net GMV],
+					ALLSELECTED( stores[city] )
+				)
+			)
+		formatString: 0.00%
+		displayFolder: 01_Orders_and_GMV
+		lineageTag: ce7a6ef2-69a3-4e04-9961-7c222f4e4a9e
+
+	measure 'On-Time Delivery %' = DIVIDE( [On-Time Orders], [Total Orders] )
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 1a228855-b6b6-4f9a-9aee-3e6991104073
+
+	measure 'Late Delivery %' = DIVIDE( [Late Orders], [Total Orders] )
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 809d5a12-ffd1-4ba0-b5f1-c07e9776d3d4
+
+	measure 'Refunded Order %' = DIVIDE( [Refunded Orders], [Total Orders] )
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: bb4adffa-25c1-4884-99a1-004a358d1ac2
+
+	measure 'Refund Rate by GMV %' = DIVIDE( [Refund GMV (Absolute)], [Gross GMV] )
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: b9e47e89-2d36-4079-a7d6-50be7f65075b
+
+	measure 'Avg Refund Severity %' =
+			VAR RefundedParentGMV =
+				CALCULATE(
+					[Gross GMV],
+					delivered_orders[is_refunded] = 1
+				)
+			RETURN
+				DIVIDE( [Refund GMV (Absolute)], RefundedParentGMV )
+		formatString: 0.00%
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 5a82ebdf-0a9f-49dc-8b5e-e957a89a55c0
+
+	measure 'Net Revenue (Formula 1)' =
+			VAR GrossMarginRate =
+				MAX( business_costs[gross_margin_on_goods] )
+			RETURN
+				GrossMarginRate * ( [Net GMV] - [Total Discount] )
+					+ [Total Delivery Fee]
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 41b1770b-0a5c-4911-b234-657e10e99146
+
+	measure 'Rider Cost per Order' = DIVIDE( [Rider Cost], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: b34d0328-086d-40f6-8e69-eb7231e44b32
+
+	measure 'Packaging Cost per Order' = DIVIDE( [Packaging Cost], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: dc179029-c406-4dbc-86b6-90413ae16cf3
+
+	measure 'Store Cost per Order' = DIVIDE( [Night Store Fixed Cost], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 586419a6-03ed-4a6a-8844-2e2fbb476e36
+
+	measure 'Total Cost (Formula 1)' = [Rider Cost] + [Packaging Cost] + [Night Store Fixed Cost]
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 6283ca88-bded-4f54-81d5-a735aa034c45
+
+	measure 'One-Time Night Customers' = [Night Customers (1+)] - [Repeat Night Customers (2+)]
+		formatString: #,##0
+		displayFolder: 04_Customers_and_Repeat
+		lineageTag: 7376f038-15d8-41e0-a5f7-6fa56b9ec9e5
+
+	measure 'Night Repeat Rate %' = DIVIDE( [Repeat Night Customers (2+)], [Night Customers (1+)] )
+		formatString: 0.00%
+		displayFolder: 04_Customers_and_Repeat
+		lineageTag: 171cc7ff-775b-4756-b18e-70fd0fd0ee73
+
+	measure 'Avg Night Orders per Customer' =
+			VAR PostLaunchNightOrders =
+				CALCULATE(
+					[Night Orders],
+					KEEPFILTERS( DimDate[is_since_launch] = 1 )
+				)
+			RETURN
+				DIVIDE( PostLaunchNightOrders, [Night Customers (1+)] )
+		formatString: 0.00
+		displayFolder: 04_Customers_and_Repeat
+		lineageTag: 8bcdccdb-9e0f-4288-be55-0220f1dbe707
+
+	measure 'Night Orders per Assigned User' = DIVIDE( [Experiment Night Orders], [Assigned Users] )
+		formatString: 0.0000
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 1ed1c955-8f5e-4e0a-9807-cbfaca15aab0
+
+	measure 'Exp Zero-Order Users' = [Assigned Users] - [Exp Users with 1+ Night Order]
+		formatString: #,##0
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 0eb0b2d0-5b0b-4465-97ff-b59141671279
+
+	measure 'OVERALL ACTIVATION (1+)' = DIVIDE( [Exp Users with 1+ Night Order], [Assigned Users] )
+		formatString: 0.00%
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 85f271f4-6c15-4101-a1d1-cd531b3d85ca
+
+	measure 'On-Time Gap (Night vs Day pp)' =
+			VAR NightOnTime =
+				CALCULATE(
+					[On-Time Delivery %],
+					ALL( rider_hourly_cost ),
+					rider_hourly_cost[is_night] = 1
+				)
+			VAR DayOnTime =
+				CALCULATE(
+					[On-Time Delivery %],
+					ALL( rider_hourly_cost ),
+					rider_hourly_cost[is_night] = 0
+				)
+			RETURN
+				( NightOnTime - DayOnTime ) * 100
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 04c05f99-10dc-4e61-8a39-964ae87df6ae
+
+	measure 'Refund Rate Gap (Night vs Day pp)' =
+			VAR NightRef =
+				CALCULATE(
+					[Refund Rate by GMV %],
+					ALL( rider_hourly_cost ),
+					rider_hourly_cost[is_night] = 1
+				)
+			VAR DayRef =
+				CALCULATE(
+					[Refund Rate by GMV %],
+					ALL( rider_hourly_cost ),
+					rider_hourly_cost[is_night] = 0
+				)
+			RETURN
+				( NightRef - DayRef ) * 100
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: 02_Operations_and_Quality
+		lineageTag: 516724e1-d7dc-43e8-b523-2e1592f9b00a
+
+	measure 'Net Revenue per Order' = DIVIDE( [Net Revenue (Formula 1)], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 95f67d1f-7322-4af0-b882-a37d7ba38f3f
+
+	measure 'Variable CM (Pre-Store)' = [Net Revenue (Formula 1)] - [Rider Cost] - [Packaging Cost]
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 20c7d945-0a22-4bcc-947f-d5d312e9b57e
+
+	measure 'Contribution Margin' = [Net Revenue (Formula 1)] - [Total Cost (Formula 1)]
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 0001e49a-312b-46f8-a398-703a12b20f49
+
+	measure 'CM Formula 1b (Prop. Discount)' =
+			VAR GrossMarginRate =
+				MAX( business_costs[gross_margin_on_goods] )
+			VAR NetRev1b =
+				SUMX(
+					delivered_orders,
+					VAR KeptRatio =
+						DIVIDE( delivered_orders[net_gmv], delivered_orders[gmv], 0 )
+					RETURN
+						GrossMarginRate * ( delivered_orders[net_gmv] - delivered_orders[discount] * KeptRatio )
+							+ delivered_orders[delivery_fee]
+				)
+			RETURN
+				NetRev1b - [Total Cost (Formula 1)]
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+		lineageTag: 5a235810-ac5a-4dbd-a943-a88a763f9e2d
+
+	measure 'Exp Free Delivery Orders per User' =
+			CALCULATE(
+				[Night Orders per Assigned User],
+				experiment_assignment[experiment_group] = "free_delivery"
+			)
+		formatString: 0.0000
+		displayFolder: 05_Experiment_ITT
+		lineageTag: ac2ace2e-33ff-45ff-92ad-e490f6fc8c36
+
+	measure 'Exp Control Orders per User' =
+			CALCULATE(
+				[Night Orders per Assigned User],
+				experiment_assignment[experiment_group] = "control"
+			)
+		formatString: 0.0000
+		displayFolder: 05_Experiment_ITT
+		lineageTag: bfbba7c4-b54b-4d51-a424-64c583e0e743
+
+	measure 'Variable CM per Order' = DIVIDE( [Variable CM (Pre-Store)], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 4d32a99b-8bf7-4165-a128-c178686b0fb7
+
+	measure 'CM per Order' = DIVIDE( [Contribution Margin], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: a7fc19f8-7152-46d0-b50f-2f6c70c05779
+
+	measure 'CM % of Net Revenue' = DIVIDE( [Contribution Margin], [Net Revenue (Formula 1)] )
+		formatString: 0.00%
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 4c868de0-1084-450f-bc03-da9fea441b8b
+
+	measure 'CM % of Net GMV' = DIVIDE( [Contribution Margin], [Net GMV] )
+		formatString: 0.00%
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: ab26f415-384a-46b7-b360-cacaab38ae01
+
+	measure 'CM Formula 1b per Order' = DIVIDE( [CM Formula 1b (Prop. Discount)], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+		lineageTag: 8483ac6d-3419-4545-9f58-cd7be2e0a7b4
+
+	measure 'CM Formula 2 (100% Refund Loss)' =
+			VAR GrossMarginRate =
+				MAX( business_costs[gross_margin_on_goods] )
+			RETURN
+				[Contribution Margin]
+					- ( 1 - GrossMarginRate ) * [Refund GMV (Absolute)]
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+		lineageTag: 0f6f5998-d520-4800-a75e-d3f0db98b938
+
+	measure 'Exp Abs Diff (Orders per User)' = [Exp Free Delivery Orders per User] - [Exp Control Orders per User]
+		formatString: +0.0000;-0.0000;0.0000
+		displayFolder: 05_Experiment_ITT
+		lineageTag: d6dce7a3-8fd0-4581-b483-8a0ecc675dfc
+
+	measure 'Exp Variable CM (Pre-Store)' =
+			CALCULATE(
+				[Variable CM (Pre-Store)],
+				DimDate[is_since_launch] = 1,
+				rider_hourly_cost[is_night] = 1,
+				TREATAS(
+					VALUES( experiment_assignment[customer_id] ),
+					delivered_orders[customer_id]
+				)
+			)
+		formatString: "₹"#,##0.00
+		displayFolder: 05_Experiment_ITT
+		lineageTag: fa1ed606-d395-4a85-a518-7bd0b8ef12a1
+
+	measure 'CM Gap (Night - Day per Order)' =
+			VAR NightCMOrd =
+				CALCULATE(
+					[CM per Order],
+					ALL( rider_hourly_cost ),
+					rider_hourly_cost[is_night] = 1
+				)
+			VAR DayCMOrd =
+				CALCULATE(
+					[CM per Order],
+					ALL( rider_hourly_cost ),
+					rider_hourly_cost[is_night] = 0
+				)
+			RETURN
+				NightCMOrd - DayCMOrd
+		formatString: "₹"#,##0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: b48d6de5-d711-4138-b6d5-fd7faf98fa8b
+
+	measure 'Break-Even Night Orders' =
+			VAR NightFixedCost =
+				CALCULATE(
+					SUM( FactStoreNights[night_store_cost] ),
+					KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+					ALL( rider_hourly_cost )
+				)
+			VAR NightVarCMPerOrder =
+				CALCULATE(
+					[Variable CM per Order],
+					KEEPFILTERS( DimDate[is_since_launch] = 1 ),
+					ALL( rider_hourly_cost ),
+					rider_hourly_cost[is_night] = 1
+				)
+			RETURN
+				IF(
+					NightFixedCost > 0 && NightVarCMPerOrder > 0,
+					ROUNDUP( DIVIDE( NightFixedCost, NightVarCMPerOrder ), 0 ),
+					BLANK()
+				)
+		formatString: #,##0
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 9d5703ba-f946-4faf-a623-99571947b885
+
+	measure 'CM Formula 2 per Order' = DIVIDE( [CM Formula 2 (100% Refund Loss)], [Total Orders] )
+		formatString: "₹"#,##0.00
+		displayFolder: 03b_Sensitivity_Benchmarks
+		lineageTag: 9290c55b-c8e1-4666-b9e5-e4a2193eb035
+
+	measure 'Exp Relative Lift %' =
+			DIVIDE(
+				[Exp Abs Diff (Orders per User)],
+				[Exp Control Orders per User]
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 05_Experiment_ITT
+		lineageTag: cdfa9c37-f7ae-457f-ad5a-19a45467f8c6
+
+	measure 'Exp Variable CM per Assigned User' = DIVIDE( [Exp Variable CM (Pre-Store)], [Assigned Users] )
+		formatString: "₹"#,##0.00
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 3c77c52e-c964-46bb-b26f-ccac618c5bac
+
+	measure 'Break-Even Orders per Store-Night' = DIVIDE( [Break-Even Night Orders], [Store-Nights Count] )
+		formatString: 0.00
+		displayFolder: 03_Unit_Economics_Formula1
+		lineageTag: 912b7e25-cac8-4132-9346-94c01acf6e14
+
+	measure 'Exp Var CM Diff per User' =
+			VAR TreatVarCMUser =
+				CALCULATE(
+					[Exp Variable CM per Assigned User],
+					experiment_assignment[experiment_group] = "free_delivery"
+				)
+			VAR CtrlVarCMUser =
+				CALCULATE(
+					[Exp Variable CM per Assigned User],
+					experiment_assignment[experiment_group] = "control"
+				)
+			RETURN
+				TreatVarCMUser - CtrlVarCMUser
+		formatString: +"₹"#,##0.00;-"₹"#,##0.00;"₹"0.00
+		displayFolder: 05_Experiment_ITT
+		lineageTag: da58cdb2-a6f5-4463-9156-2201ba960284
+
+	measure 'Exp Adjusted Treatment-Arm Impact' =
+			VAR TreatUsers =
+				CALCULATE(
+					[Assigned Users],
+					experiment_assignment[experiment_group] = "free_delivery"
+				)
+			RETURN
+				[Exp Var CM Diff per User] * TreatUsers
+		formatString: +"₹"#,##0.00;-"₹"#,##0.00;"₹"0.00
+		displayFolder: 05_Experiment_ITT
+		lineageTag: 764125c5-3ade-4cba-9c45-c3d01cdb68f6
+
+	column MeasureHolder
+		dataType: int64
+		formatString: 0
+		lineageTag: 78857320-2b75-487e-89de-6b55337ae7e5
+		summarizeBy: sum
+		sourceColumn: MeasureHolder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimMeasures = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [MeasureHolder = _t]),
+				  #"Changed column type" = Table.TransformColumnTypes(Source, {{"MeasureHolder", Int64.Type}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table

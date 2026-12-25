@@ -1,0 +1,3 @@
+hour_band,parent_delivered_orders,refunded_orders,refunded_order_pct,parent_order_gmv,abs_refund_gmv,refund_rate_gmv_pct,night_minus_day_gmv_pp,night_minus_day_order_pp
+Night (00:00-03:59 IST),29343,1357,4.62,13940154.26,378998.28,2.72,0.91,1.63
+Day (04:00-23:59 IST),144383,4320,2.99,83063651.18,1503782.75,1.81,0.91,1.63

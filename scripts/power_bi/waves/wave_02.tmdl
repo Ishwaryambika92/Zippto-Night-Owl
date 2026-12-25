@@ -1,0 +1,145 @@
+createOrReplace
+
+	ref table DimMeasures
+
+		measure 'Gross AOV' = ```
+				DIVIDE( [Gross GMV], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 01_Orders_and_GMV
+
+		measure 'Net AOV' = ```
+				DIVIDE( [Net GMV], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 01_Orders_and_GMV
+
+		measure 'Avg Discount per Order' = ```
+				DIVIDE( [Total Discount], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 01_Orders_and_GMV
+
+		measure 'City Net GMV Share %' = ```
+				DIVIDE(
+					[Net GMV],
+					CALCULATE(
+						[Net GMV],
+						ALLSELECTED( stores[city] )
+					)
+				)
+				```
+			formatString: 0.00%
+			displayFolder: 01_Orders_and_GMV
+
+		measure 'On-Time Delivery %' = ```
+				DIVIDE( [On-Time Orders], [Total Orders] )
+				```
+			formatString: 0.00%
+			displayFolder: 02_Operations_and_Quality
+
+		measure 'Late Delivery %' = ```
+				DIVIDE( [Late Orders], [Total Orders] )
+				```
+			formatString: 0.00%
+			displayFolder: 02_Operations_and_Quality
+
+		measure 'Refunded Order %' = ```
+				DIVIDE( [Refunded Orders], [Total Orders] )
+				```
+			formatString: 0.00%
+			displayFolder: 02_Operations_and_Quality
+
+		measure 'Refund Rate by GMV %' = ```
+				DIVIDE( [Refund GMV (Absolute)], [Gross GMV] )
+				```
+			formatString: 0.00%
+			displayFolder: 02_Operations_and_Quality
+
+		measure 'Avg Refund Severity %' = ```
+				VAR RefundedParentGMV =
+					CALCULATE(
+						[Gross GMV],
+						delivered_orders[is_refunded] = 1
+					)
+				RETURN
+					DIVIDE( [Refund GMV (Absolute)], RefundedParentGMV )
+				```
+			formatString: 0.00%
+			displayFolder: 02_Operations_and_Quality
+
+		measure 'Net Revenue (Formula 1)' = ```
+				VAR GrossMarginRate =
+					MAX( business_costs[gross_margin_on_goods] )
+				RETURN
+					GrossMarginRate * ( [Net GMV] - [Total Discount] )
+						+ [Total Delivery Fee]
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Rider Cost per Order' = ```
+				DIVIDE( [Rider Cost], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Packaging Cost per Order' = ```
+				DIVIDE( [Packaging Cost], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Store Cost per Order' = ```
+				DIVIDE( [Night Store Fixed Cost], [Total Orders] )
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Total Cost (Formula 1)' = ```
+				[Rider Cost] + [Packaging Cost] + [Night Store Fixed Cost]
+				```
+			formatString: "₹"#,##0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'One-Time Night Customers' = ```
+				[Night Customers (1+)] - [Repeat Night Customers (2+)]
+				```
+			formatString: #,##0
+			displayFolder: 04_Customers_and_Repeat
+
+		measure 'Night Repeat Rate %' = ```
+				DIVIDE( [Repeat Night Customers (2+)], [Night Customers (1+)] )
+				```
+			formatString: 0.00%
+			displayFolder: 04_Customers_and_Repeat
+
+		measure 'Avg Night Orders per Customer' = ```
+				VAR PostLaunchNightOrders =
+					CALCULATE(
+						[Night Orders],
+						KEEPFILTERS( DimDate[is_since_launch] = 1 )
+					)
+				RETURN
+					DIVIDE( PostLaunchNightOrders, [Night Customers (1+)] )
+				```
+			formatString: 0.00
+			displayFolder: 04_Customers_and_Repeat
+
+		measure 'Night Orders per Assigned User' = ```
+				DIVIDE( [Experiment Night Orders], [Assigned Users] )
+				```
+			formatString: 0.0000
+			displayFolder: 05_Experiment_ITT
+
+		measure 'Exp Zero-Order Users' = ```
+				[Assigned Users] - [Exp Users with 1+ Night Order]
+				```
+			formatString: #,##0
+			displayFolder: 05_Experiment_ITT
+
+		measure 'Exp Activation Rate % (1+)' = ```
+				DIVIDE( [Exp Users with 1+ Night Order], [Assigned Users] )
+				```
+			formatString: 0.00%
+			displayFolder: 05_Experiment_ITT

@@ -1,0 +1,38 @@
+relationship 65c4917d-e3c3-40e9-90f6-d1b12a17c049
+	joinOnDateBehavior: datePartOnly
+	fromColumn: delivered_orders.created_at_ist
+	toColumn: LocalDateTable_d835a5b4-a6e3-40e5-9908-e38ab10b3d2d.Date
+
+relationship ae97d4fa-e413-479b-91f5-dfab4e124c50
+	joinOnDateBehavior: datePartOnly
+	fromColumn: customers.signup_date
+	toColumn: LocalDateTable_68df1305-8dbf-4e61-b587-668d18cbd4ad.Date
+
+relationship 2a7a33cf-75f8-40f4-aabb-2fadf74404b8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: experiment_assignment.assigned_at
+	toColumn: LocalDateTable_b4c690bb-be89-41bf-969b-c751080aba4a.Date
+
+relationship AutoDetected_2abacd04-8de9-497f-9f86-1d2d162a7505
+	fromColumn: delivered_orders.customer_id
+	toColumn: customers.customer_id
+
+relationship AutoDetected_30995b4c-79ae-4ba3-b726-38d8c438c08d
+	fromColumn: delivered_orders.store_id
+	toColumn: stores.store_id
+
+relationship AutoDetected_66cfa431-cb91-4bd9-9466-3180c6f6a5b9
+	fromColumn: FactStoreNights.store_id
+	toColumn: stores.store_id
+
+relationship 21328cdb-554c-1317-59f4-40ebf3350fe9
+	fromColumn: delivered_orders.order_date_ist
+	toColumn: DimDate.date
+
+relationship e1553c4b-2f73-c249-7c8c-5beb697e4c93
+	fromColumn: FactStoreNights.night_date
+	toColumn: DimDate.date
+
+relationship 8460f7cf-7ca1-59d0-6462-5b5325ec9807
+	fromColumn: delivered_orders.order_hour_ist
+	toColumn: rider_hourly_cost.hour

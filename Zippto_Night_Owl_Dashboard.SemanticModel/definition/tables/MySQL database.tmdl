@@ -1,0 +1,52 @@
+table 'MySQL database'
+	lineageTag: ecbcbd30-7285-4f97-8584-496e59226c8b
+
+	column Name
+		dataType: string
+		lineageTag: 452da57b-6e28-407b-be70-6fe6bfbc6249
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: string
+		lineageTag: 8c8ed5e8-772c-49a3-beed-91a42aabe5ee
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+	column Schema
+		dataType: string
+		lineageTag: b26e2a47-a8a4-4dcf-82a7-aff97a5974a4
+		summarizeBy: none
+		sourceColumn: Schema
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item
+		dataType: string
+		lineageTag: 2bd7f468-b6c9-415c-b6da-9a8addac53b1
+		summarizeBy: none
+		sourceColumn: Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column Kind
+		dataType: string
+		lineageTag: c0516918-4ca2-4944-a282-f6c68afcbc49
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'MySQL database' = m
+		mode: import
+		source =
+				let
+				  Source = MySQL.Database("127.0.0.1:3306", "zippto_night_owl")
+				in
+				  Source
+
+	annotation PBI_ResultType = Table

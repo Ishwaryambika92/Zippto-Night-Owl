@@ -1,0 +1,16 @@
+metric,before_raw,after_cleaned,delta,notes
+Total order rows,340249,335647.0,-4602,"Removed 3,702 duplicate rows & 900 unique test orders (from 917 raw test rows)"
+Unique order_ids,336547,335647.0,-900,Excluded 900 unique test order_ids into quarantine
+Duplicate order rows,3702,0.0,-3702,"Saved 3,702 removed duplicate rows in data/audit/duplicate_rows_removed.csv"
+Test order rows (is_test=True),917,0.0,-917,Quarantined all 917 raw test rows in data/audit/test_orders_quarantine.csv
+DELIVERED rows,321328,316981.0,-4347,"3,477 dup rows + 870 unique test orders separated"
+REFUNDED rows,10128,10005.0,-123,"123 dup refund rows removed; 10,005 linked via -R to parent delivered orders"
+CANCELLED rows,8793,8661.0,-132,102 dup cancelled rows + 30 unique test cancelled orders separated
+Distinct city strings,13,4.0,-9,13 raw city variants mapped to 4 canonical cities
+UTC-formatted rows (legacy_pos),102224,0.0,-102224,"Converted all UTC timestamps to IST; preserved is_utc_raw flag (102,224)"
+Unparseable timestamps (NaT),0,0.0,0,Zero invalid timestamps before or after conversion
+Missing delivered_minutes,18921,18666.0,-255,"Preserved as NaN on CANCELLED (8,661) + REFUNDED (10,005); 0 missing on DELIVERED"
+Missing promo_code,280899,277075.0,-3824,Preserved as NaN where discount == 0.0
+Positive GMV sum (INR),186503838.4,184475817.77,-2028020.63,Delivered GMV=179631206.20 + Cancelled GMV=4844611.57
+Negative GMV / Refunds sum (INR),-3414789.14,-3374553.45,40235.69,Difference equals 123 duplicate refund copies removed
+Delivered Net GMV (INR),N/A (unlinked),176256652.75,N/A,"Delivered GMV + Refund GMV across 316,981 delivered orders"

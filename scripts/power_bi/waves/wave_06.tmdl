@@ -1,0 +1,26 @@
+createOrReplace
+
+	ref table DimMeasures
+
+		measure 'Break-Even Orders per Store-Night' = ```
+				DIVIDE( [Break-Even Night Orders], [Store-Nights Count] )
+				```
+			formatString: 0.00
+			displayFolder: 03_Unit_Economics_Formula1
+
+		measure 'Exp Var CM Diff per User' = ```
+				VAR TreatVarCMUser =
+					CALCULATE(
+						[Exp Variable CM per Assigned User],
+						experiment_assignment[experiment_group] = "free_delivery"
+					)
+				VAR CtrlVarCMUser =
+					CALCULATE(
+						[Exp Variable CM per Assigned User],
+						experiment_assignment[experiment_group] = "control"
+					)
+				RETURN
+					TreatVarCMUser - CtrlVarCMUser
+				```
+			formatString: +"₹"#,##0.00;-"₹"#,##0.00;"₹"0.00
+			displayFolder: 05_Experiment_ITT

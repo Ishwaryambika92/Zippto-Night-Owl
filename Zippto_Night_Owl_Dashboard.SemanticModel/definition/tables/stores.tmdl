@@ -1,0 +1,50 @@
+table stores
+	lineageTag: ec024065-08aa-40f7-ab5f-64d97e87bc3e
+
+	column store_id
+		dataType: string
+		lineageTag: 4eabe98d-2be2-4186-8e9c-2d26933c23fa
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: d9693221-b092-4dbe-a302-86c34e4370a6
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column night_enabled
+		dataType: int64
+		formatString: 0
+		lineageTag: 41894b07-2f2e-4818-bf24-f2c340a75261
+		summarizeBy: sum
+		sourceColumn: night_enabled
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stores = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "zippto_night_owl", [ReturnSingleDatabase=true]),
+				    StoresTable = Source{[Schema="zippto_night_owl", Item="stores"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        StoresTable,
+				        {"store_id", "city", "night_enabled"}
+				    ),
+				    ChangedTypes = Table.TransformColumnTypes(
+				        SelectedColumns,
+				        {
+				            {"store_id", type text},
+				            {"city", type text},
+				            {"night_enabled", Int64.Type}
+				        }
+				    )
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table

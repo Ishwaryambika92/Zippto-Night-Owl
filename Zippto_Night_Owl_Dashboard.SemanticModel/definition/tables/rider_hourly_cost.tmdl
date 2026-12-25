@@ -1,0 +1,102 @@
+table rider_hourly_cost
+	lineageTag: cc6dc167-7f6a-4965-9642-7e4cb8754760
+
+	column hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d44805d-2006-4b3c-937f-3d61a1e882f7
+		summarizeBy: none
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column rider_cost_per_order
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 1c2d5d78-2b54-4607-ac7d-ad2ba8c1141d
+		summarizeBy: none
+		sourceColumn: rider_cost_per_order
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column is_night
+		dataType: int64
+		formatString: 0
+		lineageTag: 46404dc5-8fb0-40e1-8bd3-933cc07b46a3
+		summarizeBy: none
+		sourceColumn: is_night
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_band
+		dataType: string
+		lineageTag: 35697a29-2966-4b3b-b793-84606eab1aa0
+		summarizeBy: none
+		sourceColumn: hour_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_band_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: a0bbc0f8-313e-49a4-96ee-5c91900cfecc
+		summarizeBy: none
+		sourceColumn: hour_band_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_label
+		dataType: string
+		lineageTag: 056f586c-eb11-4123-a991-45e8dc5f220b
+		summarizeBy: none
+		sourceColumn: hour_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rider_hourly_cost = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "zippto_night_owl", [ReturnSingleDatabase=true]),
+				    RiderCostTable = Source{[Schema="zippto_night_owl", Item="rider_hourly_cost"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        RiderCostTable,
+				        {"hour", "rider_cost_per_order"}
+				    ),
+				    ChangedTypes = Table.TransformColumnTypes(
+				        SelectedColumns,
+				        {
+				            {"hour", Int64.Type},
+				            {"rider_cost_per_order", Currency.Type}
+				        }
+				    ),
+				    AddedIsNight = Table.AddColumn(
+				        ChangedTypes,
+				        "is_night",
+				        each if [hour] <= 3 then 1 else 0,
+				        Int64.Type
+				    ),
+				    AddedHourBand = Table.AddColumn(
+				        AddedIsNight,
+				        "hour_band",
+				        each if [is_night] = 1 then "Night (00:00-03:59 IST)" else "Day (04:00-23:59 IST)",
+				        type text
+				    ),
+				    AddedHourBandSort = Table.AddColumn(
+				        AddedHourBand,
+				        "hour_band_sort",
+				        each if [is_night] = 1 then 1 else 2,
+				        Int64.Type
+				    ),
+				    AddedHourLabel = Table.AddColumn(
+				        AddedHourBandSort,
+				        "hour_label",
+				        each Text.PadStart(Text.From([hour]), 2, "0") & ":00",
+				        type text
+				    )
+				in
+				    AddedHourLabel
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,91 @@
+table FactStoreNights
+	lineageTag: 80972c7f-cc1d-4f0b-b0d8-8ad55ded156d
+
+	column store_id
+		dataType: string
+		lineageTag: 72fad6d2-6287-442a-8edd-e21477692c04
+		summarizeBy: none
+		sourceColumn: store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 9a8a1cfe-558a-45c3-8ccb-48381181bc43
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column night_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9c68d0e5-6cbd-4236-a8e8-f7f6e6a773dd
+		summarizeBy: none
+		sourceColumn: night_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column night_store_cost
+		dataType: decimal
+		formatString: "₹"\ #,0.###############;#,0.###############\ -"₹";"₹"\ #,0.###############
+		lineageTag: 4567f2e9-cc52-4856-847a-a05a35ea38ef
+		summarizeBy: sum
+		sourceColumn: night_store_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column store_night_key
+		dataType: string
+		lineageTag: 211207bf-e61b-4a49-9e48-36e227a4e902
+		summarizeBy: none
+		sourceColumn: store_night_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactStoreNights = m
+		mode: import
+		source =
+				let
+				    NightStores = Table.SelectColumns(
+				        Table.SelectRows(stores, each [night_enabled] = 1),
+				        {"store_id", "city"}
+				    ),
+				    PostLaunchDates = Table.SelectColumns(
+				        Table.SelectRows(DimDate, each [is_since_launch] = 1),
+				        {"date"}
+				    ),
+				    RenamedDate = Table.RenameColumns(PostLaunchDates, {{"date", "night_date"}}),
+				    NightStoreRate = Record.Field(business_costs{0}, "night_store_cost_per_store_per_night_inr"),
+				    CrossJoined = Table.AddColumn(NightStores, "Dates", each RenamedDate),
+				    ExpandedDates = Table.ExpandTableColumn(CrossJoined, "Dates", {"night_date"}, {"night_date"}),
+				    AddedCost = Table.AddColumn(
+				        ExpandedDates,
+				        "night_store_cost",
+				        each NightStoreRate,
+				        Currency.Type
+				    ),
+				    AddedKey = Table.AddColumn(
+				        AddedCost,
+				        "store_night_key",
+				        each [store_id] & "|" & Date.ToText([night_date], "yyyy-MM-dd"),
+				        type text
+				    ),
+				    ChangedTypes = Table.TransformColumnTypes(
+				        AddedKey,
+				        {
+				            {"store_id", type text},
+				            {"city", type text},
+				            {"night_date", type date},
+				            {"night_store_cost", Currency.Type},
+				            {"store_night_key", type text}
+				        }
+				    )
+				in
+				    ChangedTypes
+
+	annotation PBI_ResultType = Table
