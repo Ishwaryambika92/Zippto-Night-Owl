@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zippto Night Owl — Executive BI Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+  <div class="app-shell">
+    <!-- Fixed Left Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark">Z</div>
+        <div class="brand-copy">
+          <div class="brand-name">Zippto <span>Night Owl</span></div>
+          <div class="brand-tag">Midnight–4 AM Analytics</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">DASHBOARD PAGES</div>
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-target="1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Executive Overview</span>
+        </button>
+        <button class="nav-btn" data-target="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Unit Economics &amp; City Profitability</span>
+        </button>
+        <button class="nav-btn" data-target="3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Operations &amp; Customer Retention</span>
+        </button>
+        <button class="nav-btn" data-target="4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l1 6 4 8a2 2 0 0 1-1.8 3H5.8A2 2 0 0 1 4 17l4-8 1-6z"/><path d="M8 15h8"/></svg>
+          <span>Experiment &amp; Data Quality</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill"><span class="dot-live"></span> Verified Static Snapshot</div>
+        <div class="sidebar-meta">
+          <div><strong>Post-Launch:</strong> 28 Sep – 22 Nov 2026</div>
+          <div><strong>Window:</strong> Night 00:00–03:59 IST</div>
+          <div><strong>Accounting:</strong> Formula 1 Primary</div>
+          <div><strong>Source:</strong> SQL / Python / PBIP</div>
+        </div>
+        <button class="reset-btn" id="reset-filters-btn" type="button">Reset All Filters</button>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop hidden" id="mobile-backdrop"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <!-- Top Context Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 id="topbar-title">Executive Overview</h1>
+            <p id="topbar-sub">Is midnight–4 AM delivery generating sustainable growth across Zippto’s four cities?</p>
+          </div>
+        </div>
+        <div class="topbar-filters" id="topbar-filters">
+          <div class="filter-chip" id="wrap-period">
+            <label for="f-period">Launch Period</label>
+            <select id="f-period"></select>
+          </div>
+          <div class="filter-chip" id="wrap-city">
+            <label for="f-city">City</label>
+            <select id="f-city"></select>
+          </div>
+          <div class="filter-chip" id="wrap-week">
+            <label for="f-week">Week</label>
+            <select id="f-week"></select>
+          </div>
+          <div class="filter-chip" id="wrap-band">
+            <label for="f-band">Hour Band</label>
+            <select id="f-band"></select>
+          </div>
+          <div class="filter-chip hidden" id="wrap-group">
+            <label for="f-group">Experiment Group</label>
+            <select id="f-group"></select>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ==================== PAGE 1: EXECUTIVE OVERVIEW ==================== -->
+        <section id="page-1" class="page active">
+          <div class="kpi-grid cols-7">
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Total Delivered Orders</span><span class="badge" id="p1-scope-ord">16 wks</span></div>
+              <div class="kpi-val c-cyan" id="p1-kpi-total-orders">—</div>
+              <div class="kpi-note">Cleaned delivered (excl. cancelled)</div>
+            </div>
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Night Orders (00–03)</span><span class="badge">Post-launch</span></div>
+              <div class="kpi-val c-orange" id="p1-kpi-night-orders">—</div>
+              <div class="kpi-note">00:00–03:59 IST window</div>
+            </div>
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Day Orders (06–23)</span><span class="badge">Post-launch</span></div>
+              <div class="kpi-val c-cyan" id="p1-kpi-day-orders">—</div>
+              <div class="kpi-note">04:00–05:59 IST closed (0 ord)</div>
+            </div>
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Night Order Share</span><span class="badge">Post-launch</span></div>
+              <div class="kpi-val c-orange" id="p1-kpi-night-share">—</div>
+              <div class="kpi-note">Of post-launch orders</div>
+            </div>
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Net GMV</span><span class="badge" id="p1-scope-gmv">16 wks</span></div>
+              <div class="kpi-val c-cyan" id="p1-kpi-net-gmv">—</div>
+              <div class="kpi-note">Gross GMV + parent refunds</div>
+            </div>
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Night Gross AOV</span><span class="badge">Post-launch</span></div>
+              <div class="kpi-val c-orange" id="p1-kpi-night-aov">—</div>
+              <div class="kpi-note">vs. ₹575.30 Day Gross AOV</div>
+            </div>
+            <div class="kpi accent-red">
+              <div class="kpi-top"><span class="kpi-label">Night CM / Order</span><span class="badge badge-neg">Loss</span></div>
+              <div class="kpi-val c-red" id="p1-kpi-night-cmord">—</div>
+              <div class="kpi-note">Formula 1 incl. fixed store cost</div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p1-mid">
+            <div class="card">
+              <div class="card-head">
+                <h2>Night vs. Day Order Distribution</h2>
+                <p>Post-launch (Wk 9–16) &bull; total delivered orders inside ring</p>
+              </div>
+              <div id="p1-ch-donut" class="plot h-260"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Weekly Delivered Orders Trend</h2>
+                <p>Weeks 1–16 chronological &bull; dashed line marks Night Launch (Week 9)</p>
+              </div>
+              <div id="p1-ch-weekly" class="plot h-260"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Night vs. Day Contribution Margin</h2>
+                <p id="p1-cmband-sub">Formula 1 incl. ₹2.06M fixed night cost (Day post-launch = ₹13.7M)</p>
+              </div>
+              <div id="p1-ch-cmband" class="plot h-260"></div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p1-bot">
+            <div class="card">
+              <div class="card-head">
+                <h2>City-Wise Net GMV Ranking</h2>
+                <p>Ranked highest to lowest &bull; hover for delivered orders &amp; Gross AOV</p>
+              </div>
+              <div id="p1-ch-citygmv" class="plot h-270"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Hourly Order Distribution (00:00–23:59 IST)</h2>
+                <p>Night (00–03 IST) vs. Day (06–23 IST) &bull; 04:00–05:59 IST stores closed (0 orders)</p>
+              </div>
+              <div id="p1-ch-hourly" class="plot h-270"></div>
+            </div>
+          </div>
+
+          <div class="insight-strip border-orange">
+            <div class="insight-title"><span class="c-orange">EXECUTIVE SUMMARY</span> <span class="c-muted">&bull; Post-Launch Verified Baseline (28 Sep – 22 Nov 2026)</span></div>
+            <p>Night generates <strong class="c-orange">29,343 orders (16.89% share, ₹13.56M Net GMV)</strong> and 78% higher store-hour throughput (8.19 vs. 4.60 ord/store-hr), yet loses <strong class="c-red">-₹714,893.05 (-₹24.36/order)</strong> after <strong>₹2,060,800.00</strong> fixed night-store costs — compared with Day’s <strong class="c-green">+₹13,699,481.55 (+₹94.88/order)</strong>. Variable CM before fixed store overhead is positive (<strong class="c-green">+₹45.87/order</strong>).</p>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 2: UNIT ECONOMICS & CITY PROFITABILITY ==================== -->
+        <section id="page-2" class="page">
+          <div class="kpi-grid cols-6">
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Night Net Revenue (F1)</span><span class="badge">Post-launch</span></div>
+              <div class="kpi-val c-orange" id="p2-kpi-rev">—</div>
+              <div class="kpi-note">0.22 × (Net GMV − Disc) + Fee</div>
+            </div>
+            <div class="kpi accent-red">
+              <div class="kpi-top"><span class="kpi-label">Night Contribution Margin</span><span class="badge badge-neg">Negative</span></div>
+              <div class="kpi-val c-red" id="p2-kpi-cm">—</div>
+              <div class="kpi-note">After ₹2.06M fixed store cost</div>
+            </div>
+            <div class="kpi accent-red">
+              <div class="kpi-top"><span class="kpi-label">Night CM / Order</span><span class="badge badge-neg">Loss</span></div>
+              <div class="kpi-val c-red" id="p2-kpi-nt-cmord">—</div>
+              <div class="kpi-note">Var CM: +₹45.87/ord pre-store</div>
+            </div>
+            <div class="kpi accent-green">
+              <div class="kpi-top"><span class="kpi-label">Day CM / Order</span><span class="badge badge-pos">Profitable</span></div>
+              <div class="kpi-val c-green" id="p2-kpi-dy-cmord">—</div>
+              <div class="kpi-note">₹0 fixed night-store allocation</div>
+            </div>
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Night Rider Cost / Order</span><span class="badge">Variable</span></div>
+              <div class="kpi-val c-cyan" id="p2-kpi-rider">—</div>
+              <div class="kpi-note">Vs. ₹34.81 Day rider cost/ord</div>
+            </div>
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Night Store Fixed Cost</span><span class="badge">896 SN</span></div>
+              <div class="kpi-val c-orange" id="p2-kpi-fixed">—</div>
+              <div class="kpi-note">₹2,300 × store-nights (incl. 0-ord)</div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p2-top">
+            <div class="card">
+              <div class="card-head">
+                <h2>Night Profit Bridge (Formula 1 Waterfall)</h2>
+                <p>Gross GMV → Refunds/Discounts → Net Revenue → Rider → Packaging → Fixed Store → CM</p>
+              </div>
+              <div id="p2-ch-bridge" class="plot h-260"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Total Night Contribution Margin by City</h2>
+                <p>Sorted worst to best &bull; Gurugram = largest total loss (-₹280,221.90)</p>
+              </div>
+              <div id="p2-ch-citycm" class="plot h-260"></div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p2-mid">
+            <div class="card">
+              <div class="card-head">
+                <h2>Night vs. Day Contribution Margin</h2>
+                <p>Hour-band total (prevents duplicating fixed store cost)</p>
+              </div>
+              <div id="p2-ch-waterfall" class="plot h-240"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Net Revenue vs. Total Cost (F1)</h2>
+                <p>Night cost exceeds Net Revenue; Day is profitable</p>
+              </div>
+              <div id="p2-ch-revcost" class="plot h-240"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Cost Breakdown by Hour Band</h2>
+                <p>Rider, Packaging (₹7/ord) &amp; Fixed Store Cost</p>
+              </div>
+              <div id="p2-ch-costbrk" class="plot h-240"></div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p2-bot">
+            <div class="card">
+              <div class="card-head">
+                <h2>Hourly Variable CM (Pre-Store)</h2>
+                <p>Fixed store cost excluded per hour to prevent double-counting &bull; 04–05 closed</p>
+              </div>
+              <div id="p2-ch-hourlycm" class="plot h-240"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Break-Even vs. Actual (Night)</h2>
+                <p>Fixed-cost: 44.9K needed vs. 29.3K actual (+53.1% gap)</p>
+              </div>
+              <div id="p2-ch-breakeven" class="plot h-240"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Sensitivity Scenarios (Non-Primary)</h2>
+                <p>Formula 1 = approved primary &bull; 1b &amp; 2 = sensitivity checks only</p>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="p2-tbl-sens">
+                  <thead>
+                    <tr>
+                      <th>Hour Band</th>
+                      <th class="num">Formula 1</th>
+                      <th class="num">Formula 1b</th>
+                      <th class="num">Formula 2</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="mini-note"><strong>City Night CM/ord:</strong> Hyderabad -₹54.67 (worst) &bull; Gurugram -₹53.49 &bull; Mumbai -₹12.34 &bull; Bengaluru -₹4.69</div>
+            </div>
+          </div>
+
+          <div class="insight-strip border-red">
+            <div class="insight-title"><span class="c-red">PROFITABILITY FINDING</span> <span class="c-muted">&bull; Night Operations Are Currently Margin-Negative</span></div>
+            <p>Every city generates <strong class="c-green">positive Variable CM (+₹44.85 to +₹47.13/order)</strong> before overhead, but <strong>₹2,060,800.00</strong> fixed night-store cost drives total Night CM to <strong class="c-red">-₹714,893.05 (-₹24.36/order)</strong>. Fixed-cost break-even requires <strong>44,929 night orders (+53.1% vs. 29,343 actual)</strong> — distinct from Page 4’s <strong>+71.75%</strong> free-delivery variable-CM lift.</p>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 3: OPERATIONS & CUSTOMER RETENTION ==================== -->
+        <section id="page-3" class="page">
+          <div class="kpi-grid cols-6">
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Night On-Time %</span><span class="badge">15m SLA</span></div>
+              <div class="kpi-val c-cyan" id="p3-kpi-nt-ot">—</div>
+              <div class="kpi-note">Looser SLA than Day</div>
+            </div>
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Day On-Time %</span><span class="badge">10m SLA</span></div>
+              <div class="kpi-val c-orange" id="p3-kpi-dy-ot">—</div>
+              <div class="kpi-note">Stricter 10-min promise</div>
+            </div>
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Night Avg Delivery</span><span class="badge">Minutes</span></div>
+              <div class="kpi-val c-orange" id="p3-kpi-nt-min">—</div>
+              <div class="kpi-note">+3.39 min slower than Day</div>
+            </div>
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Day Avg Delivery</span><span class="badge">Minutes</span></div>
+              <div class="kpi-val c-cyan" id="p3-kpi-dy-min">—</div>
+              <div class="kpi-note">Faster absolute delivery</div>
+            </div>
+            <div class="kpi accent-green">
+              <div class="kpi-top"><span class="kpi-label">Night Repeat Rate</span><span class="badge badge-pos">Post-launch</span></div>
+              <div class="kpi-val c-green" id="p3-kpi-nt-rep">—</div>
+              <div class="kpi-note">2+ night orders / 1+ buyers</div>
+            </div>
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Day Repeat Rate</span><span class="badge">Post-launch</span></div>
+              <div class="kpi-val c-cyan" id="p3-kpi-dy-rep">—</div>
+              <div class="kpi-note">2+ day orders / 1+ buyers</div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p3-top">
+            <div class="card">
+              <div class="card-head">
+                <h2>On-Time % vs. Late % by Hour Band</h2>
+                <p>Compare alongside SLA gap (15m Night vs. 10m Day)</p>
+              </div>
+              <div id="p3-ch-ontimelate" class="plot h-260"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Actual vs. Promised Delivery Minutes</h2>
+                <p>Orange bars = Actual &bull; Cyan line = Promised SLA</p>
+              </div>
+              <div id="p3-ch-actprom" class="plot h-260"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>City-Wise On-Time Delivery %</h2>
+                <p>Consistent ~13–14 pp SLA gap across all 4 cities</p>
+              </div>
+              <div id="p3-ch-cityot" class="plot h-260"></div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p3-bot">
+            <div class="card">
+              <div class="card-head">
+                <h2>Hourly Delivery Time (00:00–23:59 IST)</h2>
+                <p>04:00–05:59 IST: Stores closed (0 delivered orders) — genuine gap preserved</p>
+              </div>
+              <div id="p3-ch-hourlydel" class="plot h-260"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Refund Rate: GMV % vs. Order %</h2>
+                <p>Night refund frequency is higher (4.62% vs. 2.99%)</p>
+              </div>
+              <div id="p3-ch-refund" class="plot h-260"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Customer Retention Summary (Post-Launch)</h2>
+                <p>Q8 verified repeat-buyer counts &amp; order frequency</p>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="p3-tbl-ret">
+                  <thead>
+                    <tr>
+                      <th class="num">Night 1+</th>
+                      <th class="num">Repeat 2+</th>
+                      <th class="num">One-Time</th>
+                      <th class="num">Night Rep %</th>
+                      <th class="num">Avg Ord/Cust</th>
+                      <th class="num">Day Rep %</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-strip border-orange">
+            <div class="insight-title"><span class="c-orange">OPERATIONS &amp; SLA INSIGHT</span> <span class="c-muted">&bull; Post-Launch Verified Baseline</span></div>
+            <p>Night looks better on-time (<strong class="c-green">80.31% vs. 66.58%, +13.73 pp</strong>) only because its SLA is looser (<strong>15 min vs. 10 min Day</strong>) — actual deliveries are slower (<strong class="c-orange">12.51 vs. 9.12 min</strong>). GMV refunds are higher at night (<strong class="c-red">2.72% vs. 1.81%</strong>), yet night repeat loyalty is stronger (<strong class="c-green">85.72% vs. 80.20%, +5.52 pp</strong>).</p>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 4: EXPERIMENT & DATA QUALITY ==================== -->
+        <section id="page-4" class="page">
+          <div class="kpi-grid cols-6">
+            <div class="kpi accent-orange">
+              <div class="kpi-top"><span class="kpi-label">Free Delivery Ord / User</span><span class="badge">ITT</span></div>
+              <div class="kpi-val c-orange" id="p4-kpi-fd">—</div>
+              <div class="kpi-note">15,754 orders / 21,098 users</div>
+            </div>
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Control Ord / User</span><span class="badge">ITT</span></div>
+              <div class="kpi-val c-cyan" id="p4-kpi-ct">—</div>
+              <div class="kpi-note">13,589 orders / 20,902 users</div>
+            </div>
+            <div class="kpi accent-green">
+              <div class="kpi-top"><span class="kpi-label">Relative Lift (ITT)</span><span class="badge badge-pos">p = 1.64e-10</span></div>
+              <div class="kpi-val c-green" id="p4-kpi-lift">—</div>
+              <div class="kpi-note">Exact: +14.86% (+14.8550%)</div>
+            </div>
+            <div class="kpi accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Overall Activation (1+)</span><span class="badge">Not sig.</span></div>
+              <div class="kpi-val c-cyan" id="p4-kpi-act">—</div>
+              <div class="kpi-note">21.53% vs 21.18% (p = 0.3773)</div>
+            </div>
+            <div class="kpi accent-red">
+              <div class="kpi-top"><span class="kpi-label">Var CM Diff / User*</span><span class="badge badge-neg">Loss</span></div>
+              <div class="kpi-val c-red" id="p4-kpi-vcmdiff">—</div>
+              <div class="kpi-note">Pre-store variable CM</div>
+            </div>
+            <div class="kpi accent-red">
+              <div class="kpi-top"><span class="kpi-label">Adjusted Arm Impact*</span><span class="badge badge-neg">Loss</span></div>
+              <div class="kpi-val c-red" id="p4-kpi-impact">—</div>
+              <div class="kpi-note">Exact: -₹268,664.30 (₹0.26 PBI Δ)</div>
+            </div>
+          </div>
+
+          <!-- Distinction strip: Statistical vs Business vs Financial -->
+          <div class="verdict-grid">
+            <div class="verdict-card border-l-green">
+              <div class="verdict-kicker c-green">1. STATISTICAL SIGNIFICANCE</div>
+              <div class="verdict-text"><strong>Order-frequency lift IS real:</strong> +0.0966 ord/user (+14.86%), Welch <em>t</em> = 6.3914, <em>p</em> = 1.64 &times; 10<sup>&minus;10</sup>, 95% CI [+10.09%, +19.83%]. <strong>Activation is NOT significant</strong> (<em>p</em> = 0.3773).</div>
+            </div>
+            <div class="verdict-card border-l-orange">
+              <div class="verdict-kicker c-orange">2. BUSINESS SIGNIFICANCE</div>
+              <div class="verdict-text"><strong>Lift faded quickly (novelty effect):</strong> Weekly free-delivery lift dropped from <strong>+36.57% in W9</strong> to <strong>-0.03% in W16</strong>. Driven by active repeat buyers (3.47 vs. 3.07 ord), not new-user conversion.</div>
+            </div>
+            <div class="verdict-card border-l-red">
+              <div class="verdict-kicker c-red">3. FINANCIAL IMPACT</div>
+              <div class="verdict-text"><strong>Value-destructive:</strong> Waiving the ₹25 delivery fee loses <strong class="c-red">-₹12.73/assigned user (-₹268,664.30 exact)</strong> before fixed costs — far below the <strong>+71.75%</strong> variable-CM break-even lift.</div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p4-mid">
+            <div class="card">
+              <div class="card-head">
+                <h2>Orders per Assigned User</h2>
+                <p>All 42,000 assigned users (incl. zero-order)</p>
+              </div>
+              <div id="p4-ch-ordusr" class="plot h-220"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Variable CM per Assigned User*</h2>
+                <p>Pre-store before ₹2,300/store-night fixed cost</p>
+              </div>
+              <div id="p4-ch-varcm" class="plot h-220"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Weekly Novelty Decay (W9–W16)</h2>
+                <p>Orders/user trend &amp; relative lift %</p>
+              </div>
+              <div id="p4-ch-novelty" class="plot h-220"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Weekly Lift % Decay</h2>
+                <p>W9: +36.57% → W16: -0.03%</p>
+              </div>
+              <div id="p4-ch-liftdecay" class="plot h-220"></div>
+            </div>
+          </div>
+
+          <div class="grid-row row-p4-bot">
+            <div class="card">
+              <div class="card-head">
+                <h2>ITT Arm Breakdown (42,000 Users) &amp; Balance Checks</h2>
+                <p>Verified static statistical reference &bull; Gross AOV: ₹475.54 vs ₹474.54</p>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="p4-tbl-itt">
+                  <thead>
+                    <tr>
+                      <th>Experiment Group</th>
+                      <th class="num">Assigned Users</th>
+                      <th class="num">1+ Night Order</th>
+                      <th class="num">Zero-Order</th>
+                      <th class="num">Night Orders</th>
+                      <th class="num">Gross AOV</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="check-pills">
+                <span class="pill-ok">SRM p = 0.3389 ✓</span>
+                <span class="pill-ok">City χ² p = 0.4925 ✓</span>
+                <span class="pill-ok">Pre-launch p = 0.8270 ✓</span>
+                <span class="pill-ok">Fee compliance 100% ✓</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Data Quality &amp; Cleaning Pipeline (Before vs. After)</h2>
+                <p>Verified audit from data/audit/before_after_report.csv (Q10–Q11)</p>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="p4-tbl-dq">
+                  <thead>
+                    <tr>
+                      <th>Quality Metric</th>
+                      <th class="num">Before (Raw)</th>
+                      <th class="num">After (Clean)</th>
+                      <th class="num">Action / Delta</th>
+                    </tr>
+                  </thead>
+                  <tbody id="p4-dq-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-strip border-red">
+            <div class="insight-title"><span class="c-orange">CFO STRATEGIC DECISION</span> <span class="c-muted">&bull; Do Not Scale Blanket Free Midnight Delivery</span></div>
+            <p><strong class="c-red">DECISION: DO NOT EXPAND blanket free delivery.</strong> +14.86% lift is statistically real (<em>p</em> = 1.64 &times; 10<sup>&minus;10</sup>) but commercially unprofitable (<strong class="c-red">-₹268,664.30</strong> variable CM loss) and decayed to <strong class="c-red">-0.03% by W16</strong>. <strong class="c-green">RECOMMEND: MODIFY</strong> — test targeted MOV-gated or first-night offers and review fixed store hours in Hyderabad &amp; Gurugram.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="data/validated_dashboard_data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
