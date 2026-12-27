@@ -300,7 +300,7 @@ The business should focus on improving night-time operational efficiency, target
 
 GitHub: https://github.com/Ishwaryambika92/Zippto-Night-Owl
 
-**Live Streamlit Dashboard:**(https://zippto-night-owl-ishwarya-92.streamlit.app/)
+**Live Streamlit Dashboard:**https://zippto-night-owl-ishwarya-92.streamlit.app/
 
 **GitHub Pages Dashboard:** [ADD PUBLIC URL]
 
