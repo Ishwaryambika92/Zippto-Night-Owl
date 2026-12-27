@@ -674,7 +674,7 @@
     document.getElementById("f-week").value = "All";
     document.getElementById("f-band").value = "All";
     document.getElementById("f-group").value = "All";
-    document.getElementById("f-period").value = (currentPage === 2 || currentPage === 3) ? POST : "All";
+    document.getElementById("f-period").value = (currentPage === 3) ? POST : "All";
     rerenderActive();
   }
 
@@ -717,9 +717,9 @@
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const tgt = Number(btn.dataset.target);
-        // Set sensible default launch period per page (P1 = All, P2 & P3 = Post-Launch)
-        if (tgt === 1) document.getElementById("f-period").value = "All";
-        if (tgt === 2 || tgt === 3) document.getElementById("f-period").value = POST;
+        // Set sensible default launch period per page (P1 & P2 = All, P3 = Post-Launch)
+        if (tgt === 1 || tgt === 2) document.getElementById("f-period").value = "All";
+        if (tgt === 3) document.getElementById("f-period").value = POST;
         showPage(tgt);
       });
     });
