@@ -3,45 +3,45 @@ table DimMeasures
 
 	measure 'Total Orders' = ```
 			COUNTROWS(delivered_orders)
-
+			
 			```
 		formatString: #,0
 		lineageTag: 30250698-b608-4d1a-8bdf-863474ef820c
 
 	measure 'Night Orders' = ```
-
+			
 			CALCULATE(
 			    COUNTROWS(delivered_orders),
 			    delivered_orders[is_since_launch] = 1,
 			    delivered_orders[order_hour_ist] >= 0,
 			    delivered_orders[order_hour_ist] <= 3
 			)
-
+			
 			```
 		formatString: #,0
 		lineageTag: 3408e86d-3acb-4cc1-b8c0-f029c0c2cc23
 
 	measure 'Day Orders' = ```
-
+			
 			CALCULATE(
 			    COUNTROWS(delivered_orders),
 			    delivered_orders[is_since_launch] = 1,
 			    delivered_orders[order_hour_ist] >= 4,
 			    delivered_orders[order_hour_ist] <= 23
 			)
-
+			
 			```
 		formatString: #,0
 		lineageTag: 549b3732-57f6-4d97-b287-0f5ee2bf7660
 
 	measure 'Night Order Share %' = ```
-
+			
 			DIVIDE(
 			    [Night Orders],
 			    [Night Orders] + [Day Orders],
 			    0
 			)
-
+			
 			```
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: c62e69f1-59af-4ece-a7d6-0bc199309b01
@@ -195,7 +195,7 @@ table DimMeasures
 		lineageTag: 43a6ac5e-7399-4292-848c-f1c8fedd04f3
 
 	measure 'Night Store Fixed Cost' = ```
-
+			
 			VAR NightOrdersInContext =
 			    CALCULATE(
 			        COUNTROWS(delivered_orders),
@@ -207,7 +207,7 @@ table DimMeasures
 			        COALESCE(SUM(FactStoreNights[night_store_cost]), 0),
 			        0
 			    )
-
+			
 			```
 		formatString: "₹"#,##0.00
 		displayFolder: 03_Unit_Economics_Formula1
@@ -692,3 +692,4 @@ table DimMeasures
 				  #"Changed column type"
 
 	annotation PBI_ResultType = Table
+

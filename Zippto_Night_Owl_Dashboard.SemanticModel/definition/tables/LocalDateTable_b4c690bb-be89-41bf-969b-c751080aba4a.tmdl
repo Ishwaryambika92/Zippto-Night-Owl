@@ -113,3 +113,4 @@ table LocalDateTable_b4c690bb-be89-41bf-969b-c751080aba4a
 		source = Calendar(Date(Year(MIN('experiment_assignment'[assigned_at])), 1, 1), Date(Year(MAX('experiment_assignment'[assigned_at])), 12, 31))
 
 	annotation __PBI_LocalDateTable = true
+

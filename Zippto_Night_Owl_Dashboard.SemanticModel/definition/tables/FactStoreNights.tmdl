@@ -89,3 +89,4 @@ table FactStoreNights
 				    ChangedTypes
 
 	annotation PBI_ResultType = Table
+

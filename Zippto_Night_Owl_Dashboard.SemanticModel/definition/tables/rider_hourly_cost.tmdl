@@ -100,3 +100,4 @@ table rider_hourly_cost
 				    AddedHourLabel
 
 	annotation PBI_ResultType = Table
+

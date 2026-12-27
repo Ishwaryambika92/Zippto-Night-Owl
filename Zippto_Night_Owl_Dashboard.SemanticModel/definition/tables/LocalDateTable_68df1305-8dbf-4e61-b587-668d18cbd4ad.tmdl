@@ -113,3 +113,4 @@ table LocalDateTable_68df1305-8dbf-4e61-b587-668d18cbd4ad
 		source = Calendar(Date(Year(MIN('customers'[signup_date])), 1, 1), Date(Year(MAX('customers'[signup_date])), 12, 31))
 
 	annotation __PBI_LocalDateTable = true
+

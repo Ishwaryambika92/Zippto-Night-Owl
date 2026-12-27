@@ -50,3 +50,4 @@ table 'MySQL database'
 				  Source
 
 	annotation PBI_ResultType = Table
+

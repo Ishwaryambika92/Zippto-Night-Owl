@@ -267,7 +267,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "168.0D"
+                  "Value": "150.0D"
                 }
               }
             }
@@ -281,7 +281,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "92.0D"
+                  "Value": "82.0D"
                 }
               }
             }
@@ -295,7 +295,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "98.0D"
+                  "Value": "90.0D"
                 }
               }
             }
@@ -309,7 +309,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "98.0D"
+                  "Value": "90.0D"
                 }
               }
             }
@@ -507,7 +507,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Formula 1 = approved primary  •  1b & 2 = sensitivity checks only'"
+                  "Value": "'Formula 1 = primary  •  1b & 2 = sensitivity only'"
                 }
               }
             },

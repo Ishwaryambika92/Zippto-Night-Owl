@@ -70,3 +70,4 @@ table business_costs
 				    ChangedTypes
 
 	annotation PBI_ResultType = Table
+

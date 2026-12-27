@@ -36,3 +36,4 @@ relationship e1553c4b-2f73-c249-7c8c-5beb697e4c93
 relationship 8460f7cf-7ca1-59d0-6462-5b5325ec9807
 	fromColumn: delivered_orders.order_hour_ist
 	toColumn: rider_hourly_cost.hour
+

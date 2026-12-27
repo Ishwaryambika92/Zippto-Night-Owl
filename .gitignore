@@ -25,3 +25,29 @@ Zippto_Night_Owl_Dashboard.SemanticModel/TMDLScripts/
 # Large cleaned CSVs (>50 MB; regenerated from data/raw/ via scripts/run_cleaning.py)
 data/cleaned/orders_delivered.csv
 data/cleaned/orders_cleaned_all.csv
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Node dependencies
+node_modules/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Environment variations
+.env.*
+!.env.example
+
+# Temporary files and logs
+*.log
+.DS_Store
+
+# Original contest dataset - keep locally
+/data/raw/*.csv
+/data/raw/*.json
+
+# Cleaned source CSVs - keep locally
+/data/cleaned/*.csv

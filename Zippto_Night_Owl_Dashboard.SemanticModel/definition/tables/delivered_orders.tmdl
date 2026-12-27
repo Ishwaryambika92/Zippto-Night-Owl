@@ -297,3 +297,4 @@ table delivered_orders
 				    ChangedTypes
 
 	annotation PBI_ResultType = Table
+

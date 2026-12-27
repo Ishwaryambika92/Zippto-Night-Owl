@@ -55,3 +55,4 @@ table experiment_assignment
 				    ChangedTypes
 
 	annotation PBI_ResultType = Table
+

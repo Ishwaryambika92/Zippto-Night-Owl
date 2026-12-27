@@ -113,3 +113,4 @@ table LocalDateTable_d835a5b4-a6e3-40e5-9908-e38ab10b3d2d
 		source = Calendar(Date(Year(MIN('delivered_orders'[created_at_ist])), 1, 1), Date(Year(MAX('delivered_orders'[created_at_ist])), 12, 31))
 
 	annotation __PBI_LocalDateTable = true
+
