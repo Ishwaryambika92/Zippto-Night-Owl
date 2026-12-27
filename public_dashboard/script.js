@@ -2,13 +2,13 @@
   "use strict";
 
   const C = {
-    orange: "#FF781F",
-    cyan: "#12D9E8",
-    green: "#12D9A0",
-    red: "#FF5268",
+    orange: "#FF812D",
+    cyan: "#19CBE0",
+    green: "#16C79A",
+    red: "#F05268",
     text: "#F8FAFC",
-    muted: "#A8B0C7",
-    grid: "#29344E",
+    muted: "#A8B5C8",
+    grid: "rgba(168, 181, 200, 0.14)",
   };
   const CFG = { responsive: true, displayModeBar: false };
 
@@ -120,16 +120,18 @@
   }
 
   function baseLayout(overrides = {}) {
-    return Object.assign({
+    const isMob = window.innerWidth <= 640;
+    const base = {
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
-      font: { family: "Segoe UI, sans-serif", color: C.text, size: 11 },
-      margin: { l: 46, r: 16, t: 18, b: 36 },
-      legend: { orientation: "h", y: -0.24, x: 0, font: { color: C.muted, size: 10.5 } },
-      xaxis: { gridcolor: C.grid, tickfont: { color: C.muted, size: 10.5 }, zerolinecolor: "#3A4666" },
-      yaxis: { gridcolor: C.grid, tickfont: { color: C.muted, size: 10.5 }, zerolinecolor: "#3A4666" },
-      hoverlabel: { bgcolor: "#0B1120", bordercolor: C.orange, font: { color: C.text, size: 12 } },
-    }, overrides);
+      font: { family: "Segoe UI, sans-serif", color: C.text, size: isMob ? 10 : 11 },
+      margin: isMob ? { l: 40, r: 14, t: 16, b: 36 } : { l: 46, r: 16, t: 18, b: 36 },
+      legend: { orientation: "h", y: isMob ? -0.28 : -0.24, x: 0, font: { color: C.muted, size: isMob ? 9.5 : 10.5 } },
+      xaxis: { gridcolor: C.grid, tickfont: { color: C.muted, size: isMob ? 9.5 : 10.5 }, zerolinecolor: "#3A4666" },
+      yaxis: { gridcolor: C.grid, tickfont: { color: C.muted, size: isMob ? 9.5 : 10.5 }, zerolinecolor: "#3A4666" },
+      hoverlabel: { bgcolor: "#101A2B", bordercolor: C.orange, font: { color: C.text, size: 12 } },
+    };
+    return Object.assign(base, overrides);
   }
 
   const closedBandShape = [{
@@ -682,13 +684,29 @@
 
     const sb = document.getElementById("sidebar");
     const bd = document.getElementById("mobile-backdrop");
+    const closeSb = () => {
+      sb.classList.remove("open");
+      bd.classList.add("hidden");
+    };
     document.getElementById("menu-toggle").addEventListener("click", () => {
       sb.classList.toggle("open");
       bd.classList.toggle("hidden", !sb.classList.contains("open"));
     });
-    bd.addEventListener("click", () => {
-      sb.classList.remove("open");
-      bd.classList.add("hidden");
+    const sbClose = document.getElementById("sidebar-close");
+    if (sbClose) sbClose.addEventListener("click", closeSb);
+    bd.addEventListener("click", closeSb);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSb();
+    });
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        document.querySelectorAll(`#page-${currentPage} .plot`).forEach(el => {
+          if (window.Plotly && el.data) Plotly.Plots.resize(el);
+        });
+      }, 150);
     });
 
     showPage(1);
