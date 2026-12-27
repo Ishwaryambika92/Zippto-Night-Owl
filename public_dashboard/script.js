@@ -220,6 +220,8 @@
     const cmDay = calcMetrics(sumMain(period, city, DAY, week), 0);
     const cmNt = calcMetrics(sumMain(period, city, NIGHT, week), sumStoreNights(period, city, NIGHT, week));
     document.getElementById("p1-cmband-sub").textContent = `${scopeLbl} incl. ${fmtM(cmNt.fixed)} fixed night cost`;
+    const xLoCm = Math.min(cmNt.cm * 1.5, -Math.max(Math.abs(cmDay.cm) * 0.34, 2e6));
+    const xHiCm = Math.max(cmDay.cm * 1.44, 2e6);
     Plotly.newPlot("p1-ch-cmband", [{
       type: "bar", orientation: "h",
       y: ["Night (00–03)", "Day (06–23)"],
@@ -227,11 +229,13 @@
       marker: { color: [cmNt.cm < 0 ? C.red : C.green, C.green] },
       text: [fmtK(cmNt.cm, 0), fmtM1(cmDay.cm)],
       textposition: "outside",
-      textfont: { color: C.text, size: 11 },
+      constraintext: "none",
+      cliponaxis: false,
+      textfont: { color: C.text, size: 10.5 },
       hovertemplate: "<b>%{y}</b><br>CM: ₹%{x:,.2f}<extra></extra>",
     }], baseLayout({
-      margin: { l: 100, r: 58, t: 14, b: 36 },
-      xaxis: { gridcolor: C.grid, tickprefix: "₹", tickformat: "~s", range: [Math.min(cmNt.cm * 1.45, -1.5e6), Math.max(cmDay.cm * 1.25, 2e6)] },
+      margin: { l: 86, r: 58, t: 14, b: 36 },
+      xaxis: { gridcolor: C.grid, tickprefix: "₹", tickformat: "~s", nticks: 4, zeroline: true, zerolinecolor: "#3A4666", range: [xLoCm, xHiCm] },
     }), CFG);
 
     // City Net GMV Ranking
@@ -247,11 +251,13 @@
       marker: { color: C.orange },
       text: cRows.map(r => fmtM1(r.gmv)),
       textposition: "outside",
-      textfont: { color: C.text, size: 11 },
+      constraintext: "none",
+      cliponaxis: false,
+      textfont: { color: C.text, size: 10.5 },
       hovertemplate: "<b>%{y}</b><br>Net GMV: ₹%{x:,.2f}<br>Orders: %{customdata[0]:,.0f}<br>Gross AOV: ₹%{customdata[1]:.2f}<extra></extra>",
     }], baseLayout({
-      margin: { l: 88, r: 58, t: 12, b: 34 },
-      xaxis: { gridcolor: C.grid, tickprefix: "₹", tickformat: "~s", range: [0, Math.max(...cRows.map(r => r.gmv), 1) * 1.22] },
+      margin: { l: 84, r: 44, t: 12, b: 34 },
+      xaxis: { gridcolor: C.grid, tickprefix: "₹", tickformat: "~s", nticks: 4, range: [0, Math.max(...cRows.map(r => r.gmv), 1) * 1.44] },
     }), CFG);
 
     // Hourly Order Distribution (Area Chart)
@@ -323,6 +329,27 @@
       yaxis: { gridcolor: C.grid, tickprefix: "₹", tickformat: "~s", range: [Math.min(nt.cm * 1.4, -2e6), Math.max(nt.gmv * 1.18, 1e6)] },
     }), CFG);
 
+    // Mobile-readable vertical step breakdown for Night Profit Bridge
+    const wfAdj = (GM - 1) * nt.net_gmv - GM * nt.disc;
+    const wfItems = [
+      ["Gross GMV", nt.gmv, C.cyan, fmtM1(nt.gmv), false],
+      ["Refunds", nt.ref, C.red, fmtK(nt.ref, 0), false],
+      ["COGS & Disc Adj*", wfAdj, C.red, fmtM1(wfAdj), false],
+      ["Delivery Fee", nt.fee, C.green, `+${fmtK(nt.fee, 0)}`, false],
+      ["Rider Cost", -nt.rider, C.red, fmtM1(-nt.rider), false],
+      ["Packaging (₹7)", -nt.pkg, C.red, fmtK(-nt.pkg, 0), false],
+      ["Fixed Store", -nt.fixed, C.orange, fmtM1(-nt.fixed), false],
+      ["Night CM", nt.cm, nt.cm < 0 ? C.red : C.green, fmtK(nt.cm, 0), true],
+    ];
+    const wfMax = Math.max(...wfItems.map(r => Math.abs(r[1])), 1);
+    const wfMob = document.getElementById("p2-wf-mobile");
+    if (wfMob) {
+      wfMob.innerHTML = wfItems.map(([lbl, val, clr, txt, isTot]) => {
+        const pct = Math.min(Math.max((Math.abs(val) / wfMax) * 100, 2.5), 100).toFixed(1);
+        return `<div class="wf-mrow${isTot ? " total" : ""}"><div class="wf-mhead"><span>${lbl}</span><strong style="color:${clr}">${txt}</strong></div><div class="wf-mbar-bg"><div class="wf-mbar-fill" style="width:${pct}%;background:${clr}"></div></div></div>`;
+      }).join("");
+    }
+
     // 2. Total Night CM by City
     const cities = ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"];
     const cCm = cities.map(c => ({ city: c, ...calcMetrics(sumMain(period, c, NIGHT), sumStoreNights(period, c, NIGHT)) }))
@@ -335,11 +362,13 @@
       marker: { color: C.red },
       text: cCm.map(r => fmtK(r.cm, 1)),
       textposition: "outside",
-      textfont: { color: C.text, size: 11 },
+      constraintext: "none",
+      cliponaxis: false,
+      textfont: { color: C.text, size: 10.2 },
       hovertemplate: "<b>%{y}</b><br>Night CM: ₹%{x:,.2f}<extra></extra>",
     }], baseLayout({
-      margin: { l: 88, r: 20, t: 12, b: 36 },
-      xaxis: { gridcolor: C.grid, tickprefix: "₹", tickformat: "~s", range: [maxNeg * 1.32, 0] },
+      margin: { l: 84, r: 30, t: 12, b: 36 },
+      xaxis: { gridcolor: C.grid, tickprefix: "₹", tickformat: "~s", nticks: 4, range: [maxNeg * 1.62, 0] },
     }), CFG);
 
     // 3. Hour-band Waterfall
@@ -618,6 +647,18 @@
     if (num === 2) renderPage2();
     if (num === 3) renderPage3();
     if (num === 4) renderPage4();
+    attachTableLabels();
+  }
+
+  function attachTableLabels() {
+    document.querySelectorAll(".data-table").forEach(tbl => {
+      const headers = Array.from(tbl.querySelectorAll("thead th")).map(th => th.textContent.trim());
+      tbl.querySelectorAll("tbody tr").forEach(tr => {
+        Array.from(tr.children).forEach((td, i) => {
+          if (headers[i]) td.setAttribute("data-label", headers[i]);
+        });
+      });
+    });
   }
 
   function rerenderActive() {
@@ -625,6 +666,7 @@
     if (currentPage === 2) renderPage2();
     if (currentPage === 3) renderPage3();
     if (currentPage === 4) renderPage4();
+    attachTableLabels();
   }
 
   function resetFilters() {
