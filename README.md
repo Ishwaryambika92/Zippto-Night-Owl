@@ -302,7 +302,7 @@ GitHub: https://github.com/Ishwaryambika92/Zippto-Night-Owl
 
 **Live Streamlit Dashboard:**https://zippto-night-owl-ishwarya-92.streamlit.app/
 
-**GitHub Pages Dashboard:** [ADD PUBLIC URL]
+**GitHub Pages Dashboard:**https://ishwaryambika92.github.io/Zippto-Night-Owl/
 
 **Final Report:** `docs/final_report.pdf`
 
