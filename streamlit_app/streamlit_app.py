@@ -1307,9 +1307,10 @@ if page == PAGES[0]:
         cm_nt = get_metrics(period, city, NIGHT, week)
         x_lo = min(cm_nt["cm"] * 1.48, -max(abs(cm_dy["cm"]) * 0.32, 2.0e6))
         x_hi = max(cm_dy["cm"] * 1.38, 2.0e6)
+        cm_title = "Day CM (Wk 1–16) vs. Night CM (Wk 9–16)" if (period == "All" and week == "All") else f"Night vs. Day CM ({scope_lbl})"
         fig = base_fig(
             height=286,
-            title=dict(text=f"Night vs. Day CM ({scope_lbl})", font=dict(size=12.5, color=T["text"])),
+            title=dict(text=cm_title, font=dict(size=12.5, color=T["text"])),
             margin=dict(l=88, r=58, t=40, b=36),
             xaxis=dict(
                 gridcolor=T["grid"], tickprefix="₹", tickformat="~s", nticks=4,
@@ -1385,7 +1386,7 @@ elif page == PAGES[1]:
         ("Night Net Revenue (F1)", fmt_m(nt["net_rev"]), T["orange"], "₹", "0.22×(Net−Disc)+Fee"),
         ("Night Contribution Margin", fmt_k(nt["cm"]), T["red"], "↘", "After fixed store cost"),
         ("Night CM / Order", fmt_rs(nt["cm_ord"]), T["red"], "−", f"Var CM: {fmt_rs(nt['var_cm_ord'])}"),
-        ("Day CM / Order", fmt_rs(dy["cm_ord"]), T["green"], "↗", "₹0 fixed night cost"),
+        ("Day CM / Order", fmt_rs(dy["cm_ord"]), T["green"], "↗", f"₹0 fixed · {scope_lbl}"),
         ("Night Rider Cost / Ord", fmt_rs(nt["rider_ord"]), T["cyan"], "◷", "vs. ₹34.81 Day"),
         ("Night Store Fixed Cost", fmt_m(nt["fixed"]), T["orange"], "⊞", f"{int(nt['sn'])} store-nights"),
     ], cols=6), unsafe_allow_html=True)
