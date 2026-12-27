@@ -304,7 +304,7 @@ GitHub: https://github.com/Ishwaryambika92/Zippto-Night-Owl
 
 **GitHub Pages Dashboard:**https://ishwaryambika92.github.io/Zippto-Night-Owl/
 
-**Final Report:** `docs/final_report.pdf`
+**Final Report:** docs/final_report.pdf`](https://drive.google.com/file/d/1zqYlgzrdm4ociGdGPpu6uW5gxaqf1V9m/view?usp=drivesdk
 
 ---
 
