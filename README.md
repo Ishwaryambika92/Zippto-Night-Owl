@@ -1,161 +1,311 @@
-# 🌙 Zippto Night Owl – Midnight Grocery Delivery Analytics
+# 🌙 Zippto Night Owl
+## Are Late-Night Orders Making or Losing Money?
 
-## Project Overview
+**A Data Analytics & GenAI Project | Data Analyst Build Challenge**
 
-Zippto Night Owl is an end-to-end business analytics project that evaluates the profitability and operational performance of midnight grocery delivery (12 AM–4 AM) across four cities.
+Zippto Night Owl is an end-to-end data analytics project that evaluates the financial performance of midnight-to-4 AM grocery deliveries across four cities. It investigates whether late-night orders generate sustainable profits and whether free delivery encourages customer ordering habits.
 
-The project investigates whether midnight delivery creates sustainable business value or increases operational losses.
+The project combines data cleaning, SQL, Python, Power BI, Streamlit, statistical experimentation and business intelligence to turn raw operational data into actionable business recommendations.
 
-Using SQL, Python, MySQL, and Power BI, the project analyzes customer behaviour, delivery performance, contribution margins, refunds, and a free-delivery experiment.
+---
 
-## Business Problem
+## 1. Problem Statement
 
-Zippto launched midnight grocery delivery in four cities. However, the business teams have different opinions:
+Zippto, a 10-minute grocery delivery platform, launched midnight-to-4 AM delivery in four cities. To encourage customer adoption, it waived delivery fees for a randomly selected group of users.
 
-- Finance believes midnight operations are losing money.
-- Growth believes midnight delivery improves customer retention and buying habits.
+However, the business faces two important questions:
 
-The objective is to use data to determine whether midnight delivery should be continued, modified, or expanded.
+- Are late-night deliveries financially sustainable?
+- Does free delivery increase customer ordering frequency enough to justify its cost?
 
-## Project Objectives
+This project analyzes approximately 300,000 order records across 16 weeks to answer these questions using data-driven evidence.
 
-- Evaluate midnight delivery profitability.
-- Compare night and day order performance.
-- Identify city-wise contribution margin differences.
-- Analyze customer repeat behaviour.
-- Measure the impact of free delivery using an experiment.
-- Build an interactive Power BI dashboard.
-- Provide data-driven business recommendations.
+## 2. Project Objectives
 
-## Tech Stack
+- Clean and validate real-world operational data.
+- Identify duplicate records, inconsistent city names, timestamp issues, refunds and test orders.
+- Calculate contribution margins by city and hour band.
+- Answer all 12 business questions.
+- Evaluate the free-delivery experiment using statistical methods.
+- Build interactive dashboards for business decision-making.
+- Prepare a CFO recommendation supported by evidence.
 
-| Technology | Purpose |
+## 3. Technology Stack
+
+| Category | Technologies |
 |---|---|
-| Python | Data cleaning and validation |
-| MySQL | Data storage and SQL analysis |
-| SQL | Business questions and metrics |
-| Power BI | Interactive dashboard |
-| DAX | Dashboard calculations |
-| Git & GitHub | Version control and project sharing |
+| Programming | Python |
+| Data Analysis | Pandas, NumPy |
+| Database | MySQL |
+| Query Language | SQL |
+| Visualization | Power BI, Plotly |
+| Interactive Dashboard | Streamlit |
+| Web Dashboard | HTML, CSS, JavaScript |
+| Statistical Analysis | Hypothesis Testing, Confidence Intervals, Welch's t-test |
+| Development Tools | VS Code / Antigravity, Git, GitHub |
 
-## Key Features
+## 4. Project Architecture
 
-1. Data cleaning and duplicate removal.
-2. UTC-to-IST timestamp conversion.
-3. City name standardization.
-4. Delivery performance analysis.
-5. Night vs. day unit economics.
-6. City-wise profitability analysis.
-7. Customer repeat-rate analysis.
-8. Refund-rate analysis.
-9. Free-delivery experiment evaluation.
-10. Statistical validation and business recommendations.
+The project includes three dashboard implementations and a shared analytical workflow.
 
-## Key Business Findings
+```text
+Zippto Night Owl
+│
+├── Data Sources
+│   ├── Orders
+│   ├── Customers
+│   ├── Stores
+│   ├── Riders
+│   └── Experiment Assignments
+│
+├── Data Processing
+│   ├── Data Cleaning
+│   ├── Duplicate Removal
+│   ├── Timestamp Standardization
+│   ├── City Name Standardization
+│   └── Refund and Test Order Handling
+│
+├── Data Analysis
+│   ├── Python
+│   ├── MySQL / SQL
+│   └── Statistical Experiment Analysis
+│
+├── Dashboards
+│   ├── Power BI
+│   ├── Streamlit
+│   └── GitHub Pages
+│
+└── Business Deliverables
+    ├── Final Report
+    ├── CFO Memo
+    └── AI Judgment Log
+```
+
+## 5. Dashboard Implementations
+
+### Power BI Dashboard
+
+An interactive business intelligence dashboard built using Power BI.
+
+- Executive Overview
+- Unit Economics and City Profitability
+- Operations and Customer Retention
+- Experiment and Data Quality
+
+**Power BI project:** `Zippto_Night_Owl_Dashboard.pbip`
+
+### Streamlit Dashboard
+
+An interactive Python dashboard with premium Dark and Light themes.
+
+Features include:
+- Executive KPI overview
+- City and period filters
+- Night versus day profitability
+- Customer retention analysis
+- Experiment performance
+- Dynamic KPI references and filter scope explanations
+- Reset All Filters functionality
+
+**Application:** `streamlit_app/streamlit_app.py`
+
+**Live dashboard:** [ADD YOUR PUBLIC STREAMLIT URL]
+
+### GitHub Pages Dashboard
+
+A static web-based dashboard built using HTML, CSS and JavaScript.
+
+**Dashboard:** [ADD YOUR PUBLIC GITHUB PAGES URL]
+
+## 6. Key Analytical Findings
+
+The following results are based on the validated analysis.
 
 | Metric | Result |
 |---|---:|
-| Cleaned delivered orders | 316,981 |
-| Duplicate rows removed | 3,702 |
-| Raw UTC timestamp rows | 102,224 |
-| Night order share since launch | 16.89% |
+| Delivered orders after cleaning | 316,981 |
+| Night orders since launch | 29,343 |
+| Night order share | 16.89% |
+| Night gross AOV | ₹475.08 |
+| Day gross AOV | ₹575.30 |
 | Night on-time delivery | 80.31% |
 | Day on-time delivery | 66.58% |
-| Night contribution margin/order | -₹24.36 |
-| Day contribution margin/order | ₹94.88 |
-| Night customer repeat rate | 85.72% |
-| Free-delivery experiment lift | +14.86% |
+| Night repeat rate | 85.72% |
+| Night contribution margin per order, including fixed costs | -₹24.36 |
+| Day contribution margin per order | +₹94.88 |
 
-## Business Recommendation
+### Main Business Insight
 
-The experiment shows a positive increase in night orders per assigned user under free delivery. However, the current night contribution margin is negative.
+Night orders generate positive variable contribution, but after including fixed night-store costs, the overall night contribution margin becomes negative.
 
-Therefore, blanket free night delivery should not be scaled immediately.
+This indicates that night delivery has customer demand, but its current cost structure needs improvement.
 
-A targeted offer strategy, such as minimum-order-value-based free delivery or first-night-order incentives, should be tested further.
+## 7. Experiment Analysis: Free Delivery vs Control
 
-## Project Structure
+The experiment compares users assigned to free delivery with users assigned to the control group.
+
+| Metric | Free Delivery | Control |
+|---|---:|---:|
+| Assigned users | 21,098 | 20,902 |
+| Orders | 15,754 | 13,589 |
+| Orders per assigned user | 0.7467 | 0.6501 |
+
+**Relative order-frequency lift: +14.86%**
+
+Additional findings:
+
+- Order-frequency lift is statistically significant.
+- Activation difference is not statistically significant.
+- Treatment contribution margin per user is lower than control.
+- The observed lift is below the estimated +71.75% break-even lift needed to cover the waived ₹25 delivery fee.
+- Weekly lift declines over time, reaching approximately zero in Week 16.
+
+### Business Recommendation
+
+Avoid scaling blanket free delivery based only on increased order frequency. Explore targeted incentives and operational improvements that can improve customer retention while protecting contribution margins.
+
+## 8. Data Quality and Cleaning
+
+The analysis addresses several real-world data quality issues:
+
+- Duplicate order records.
+- Inconsistent city spellings.
+- UTC and IST timestamp differences.
+- Negative refund records.
+- Test orders.
+- Data validation and reconciliation.
+
+Key cleaning results:
+
+| Data Quality Metric | Result |
+|---|---:|
+| Raw order events | 340,249 |
+| Duplicate order rows removed | 3,702 |
+| Unique test order IDs quarantined | 900 |
+| Clean production events | 335,647 |
+| Delivered orders | 316,981 |
+
+The cleaning process preserves the distinction between raw source data and validated analytical data.
+
+## 9. Answers to the 12 Business Questions
+
+The project answers all 12 questions specified in the challenge:
+
+1. Delivered orders after cleaning.
+2. Net GMV by city since launch.
+3. Night order share since launch.
+4. Average night and day gross order value.
+5. Night and day on-time delivery percentage.
+6. Night and day contribution margin per order.
+7. City with the most negative night contribution margin per order.
+8. Night customer repeat rate.
+9. Refund GMV as a percentage of GMV.
+10. Duplicate order rows removed.
+11. Raw rows with UTC timestamps.
+12. Free-delivery versus control orders per assigned user and percentage lift.
+
+The corresponding SQL queries and analysis notebook are included in the repository.
+
+## 10. Repository Structure
 
 ```text
 Zippto-Night-Owl/
 │
+├── assets/
 ├── data/
 │   ├── raw/
+│   ├── cleaned/
 │   ├── audit/
-│   └── cleaned/
+│   └── README.md
 │
 ├── docs/
-│   └── analysis/
+│   ├── cfo_memo.md
+│   ├── ai_judgment_log.md
+│   └── final_report.pdf
 │
 ├── outputs/
-│   ├── project_audit/
-│   └── sql_results/
+├── public_dashboard/
 │
 ├── scripts/
+│   ├── power_bi/
+│   ├── explore_dataset.py
+│   ├── investigate_cleaning_design.py
+│   ├── load_mysql.py
+│   ├── run_cleaning.py
+│   └── validate_mysql.py
 │
 ├── sql/
-│   └── analysis/
-│
+├── notebooks/
 ├── src/
-│   ├── cleaning/
-│   └── db/
+├── streamlit_app/
+│   ├── streamlit_app.py
+│   └── requirements.txt
 │
+├── Zippto_Night_Owl_Dashboard.pbip
 ├── Zippto_Night_Owl_Dashboard.Report/
 ├── Zippto_Night_Owl_Dashboard.SemanticModel/
-├── Zippto_Night_Owl_Dashboard.pbip
 │
-├── .env.example
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
-## Business Questions
+## 11. How to Run the Streamlit Dashboard
 
-The project answers 12 business questions covering:
+### Step 1: Clone the repository
 
-- Delivered orders and city-wise Net GMV.
-- Night order share and average order value.
-- On-time delivery performance.
-- Contribution margin and city profitability.
-- Night customer repeat rate.
-- Refund rate.
-- Duplicate and UTC timestamp counts.
-- Free-delivery experiment impact.
+```bash
+git clone https://github.com/Ishwaryambika92/Zippto-Night-Owl.git
+cd Zippto-Night-Owl
+```
 
-SQL queries are available in `sql/analysis/`.
+### Step 2: Install dependencies
 
-## Dashboard
+```bash
+pip install -r streamlit_app/requirements.txt
+```
 
-**Power BI Dashboard:** [Add your published dashboard link here]
+### Step 3: Run the application
 
-The dashboard contains four pages:
+```bash
+streamlit run streamlit_app/streamlit_app.py
+```
 
-1. Executive Overview
-2. Unit Economics & City Profitability
-3. Operations & Customer Retention
-4. Experiment & Data Quality
+The dashboard will open in your local browser.
 
-## Report
+**Dataset note:** The original challenge dataset can be obtained from the official download link below. Follow `data/raw/README.md` for local data setup and cleaning instructions.
 
-**Project Report:** [Add your public PDF or report link here]
+Official dataset: https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip
 
-## How to Run
+## 12. Project Documentation
 
-1. Clone the repository.
-2. Install the required Python packages.
-3. Configure MySQL using your local environment variables.
-4. Run the data-cleaning scripts.
-5. Load the cleaned data into MySQL.
-6. Execute the SQL analysis queries.
-7. Open the `.pbip` file using Power BI Desktop.
+- **Final Report:** `docs/final_report.pdf`
+- **CFO Memo:** `docs/cfo_memo.md`
+- **AI Judgment Log:** `docs/ai_judgment_log.md`
+- **SQL Queries:** `sql/`
+- **Analysis Notebook:** `notebooks/`
 
-Never commit your `.env` file or database passwords.
+## 13. Final Conclusion
 
-## Conclusion
+The analysis shows that late-night delivery generates meaningful customer demand and positive variable contribution, but fixed store operating costs make the current night operation unprofitable overall.
 
-Zippto Night Owl demonstrates how business analytics can combine data engineering, SQL, experimentation, statistical analysis, and dashboard development to solve a real-world business problem.
+The free-delivery experiment increases order frequency, but the improvement is insufficient to cover the waived delivery fee.
 
-The project focuses not only on identifying business performance but also on converting analytical findings into practical business decisions.
+The business should focus on improving night-time operational efficiency, targeting incentives more carefully and monitoring contribution margin alongside customer growth.
+
+**The goal is not simply to increase orders, but to build profitable and sustainable customer habits.**
 
 ---
 
-**Developed as an end-to-end Data Analytics Project using Python, MySQL, SQL, and Power BI.**
+## Project Repository
+
+GitHub: https://github.com/Ishwaryambika92/Zippto-Night-Owl
+
+**Live Streamlit Dashboard:** [ADD PUBLIC URL]
+
+**GitHub Pages Dashboard:** [ADD PUBLIC URL]
+
+**Final Report:** `docs/final_report.pdf`
+
+---
+
+*Developed as part of the Data Analyst (Gen AI) Build Challenge.*
